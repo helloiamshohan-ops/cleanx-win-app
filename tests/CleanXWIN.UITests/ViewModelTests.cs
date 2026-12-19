@@ -1,5 +1,7 @@
 namespace CleanXWIN.UITests;
 
+using System.IO;
+
 using CleanXWIN.App.Services;
 using CleanXWIN.App.ViewModels;
 using CleanXWIN.Domain.Abstractions;
@@ -242,11 +244,11 @@ public sealed class ViewModelTests
         await shell.InitializeAsync();
 
         var before = shell.Toasts.Count;
-        toasts.Notify("Title", "Message");
+        toasts.Show("Title", "Message");
         Assert.Equal(before, shell.Toasts.Count);
 
         settings.Current.ShowNotifications = true;
-        toasts.Notify("Title", "Message");
+        toasts.Show("Title", "Message");
         Assert.Equal(before + 1, shell.Toasts.Count);
     }
 
