@@ -68,31 +68,37 @@ jobs:
         shell: pwsh
         run: |
           $problems = New-Object System.Collections.Generic.List[string]
-          $projects = Get-ChildItem -Path src, tests -Recurse -Filter *.csproj
+          $projects = Get-ChildItem -Path src, tests -Recurse -Filter *.csproj |
+            Where-Object { (Get-Content $_.FullName -Raw) -match 'PackageReference' }
+
           foreach ($project in $projects) {
-            Write-Host "== $($project.FullName)"
-            $output = (& dotnet package list --project $project.FullName --include-transitive --vulnerable --deprecated 2>&1 | Out-String)
-            $exit = $LASTEXITCODE
-            Write-Host $output
+            Write-Host "== $($project.Name)"
 
-            if ($exit -ne 0) {
-              # Older SDK layouts answer to the legacy verb.
-              $output = (& dotnet list $project.FullName package --include-transitive --vulnerable --deprecated 2>&1 | Out-String)
+            foreach ($mode in @('--vulnerable', '--deprecated')) {
+              $output = (& dotnet package list --project $project.FullName $mode --include-transitive 2>&1 | Out-String)
               $exit = $LASTEXITCODE
+
+              if ($exit -ne 0) {
+                $output = (& dotnet list $project.FullName package $mode --include-transitive 2>&1 | Out-String)
+                $exit = $LASTEXITCODE
+              }
+
               Write-Host $output
-            }
 
-            if ($exit -ne 0) {
-              $problems.Add("Package audit failed for $($project.Name) with exit code $exit.")
-              continue
-            }
+              if ($exit -ne 0) {
+                $snippet = ($output -replace "`r", ' ' -replace "`n", ' | ')
+                if ($snippet.Length -gt 400) { $snippet = $snippet.Substring(0, 400) }
+                $problems.Add("Package audit $mode failed for $($project.Name) with exit code $exit. Output: $snippet")
+                continue
+              }
 
-            if ($output -match '(?i)has the following vulnerable packages') {
-              $problems.Add("Vulnerable packages reported for $($project.Name).")
-            }
+              if ($mode -eq '--vulnerable' -and $output -match '(?i)has the following vulnerable packages') {
+                $problems.Add("Vulnerable packages reported for $($project.Name).")
+              }
 
-            if ($output -match '(?i)has the following deprecated packages') {
-              $problems.Add("Deprecated packages reported for $($project.Name).")
+              if ($mode -eq '--deprecated' -and $output -match '(?i)has the following deprecated packages') {
+                $problems.Add("Deprecated packages reported for $($project.Name).")
+              }
             }
           }
 
@@ -101,7 +107,7 @@ jobs:
             throw 'Dependency audit failed.'
           }
 
-          Write-Host 'No vulnerable or deprecated packages reported.'
+          Write-Host "Audited $($projects.Count) project(s): no vulnerable or deprecated packages reported."
 
       - name: Verify every package is documented with a licence
         shell: pwsh
