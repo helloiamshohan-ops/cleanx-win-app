@@ -123,9 +123,7 @@
                                 <DataGridTextColumn Header="Failed" Width="*" Binding="{Binding Failed}" />
                             </DataGrid.Columns>
                         </DataGrid>
-                        <TextBlock Text="No cleanup recorded yet."
-                                   Style="{StaticResource MutedText}"
-                                   Margin="0,8,0,0">
+                        <TextBlock Text="No cleanup recorded yet." Margin="0,8,0,0">
                             <TextBlock.Style>
                                 <Style TargetType="TextBlock" BasedOn="{StaticResource MutedText}">
                                     <Setter Property="Visibility" Value="Collapsed" />

@@ -5,6 +5,7 @@ using CleanXWIN.Core.Paths;
 using CleanXWIN.Core.Rules;
 using CleanXWIN.Core.Safety;
 using CleanXWIN.Core.Scanning;
+using CleanXWIN.Core.Settings;
 using CleanXWIN.Domain.Abstractions;
 using CleanXWIN.Domain.Models;
 using CleanXWIN.Engine;
