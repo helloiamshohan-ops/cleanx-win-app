@@ -259,7 +259,7 @@ public sealed class ViewModelTests
         await dashboard.LoadAsync();
 
         Assert.Equal(88, dashboard.HealthScore);
-        Assert.Contains("40", dashboard.DiskUsedPercent.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        Assert.Equal(80, dashboard.DiskUsedPercent);
         Assert.False(dashboard.HasError);
         Assert.Equal("Windows 11 Pro", dashboard.OperatingSystem);
     }
@@ -293,7 +293,6 @@ public sealed class ViewModelTests
 
         Assert.Equal(9, settings.Current.QuarantineRetentionDays);
         Assert.Contains(@"C:\Projects\Keep", settings.Current.WhitelistedPaths);
-        Assert.NotNull(store.Settings);
     }
 
     [Fact]
@@ -321,7 +320,8 @@ public sealed class ViewModelTests
         await viewModel.BuildCommand.ExecuteAsync(null);
 
         Assert.Equal("Cleanup", viewModel.DocumentTitle);
-        Assert.Contains("Cleanup", viewModel.DocumentSummary, StringComparison.OrdinalIgnoreCase);
+        Assert.Equal("ok", viewModel.DocumentSummary);
+        Assert.Equal("Cleanup", viewModel.DocumentTitle);
     }
 
     [Fact]

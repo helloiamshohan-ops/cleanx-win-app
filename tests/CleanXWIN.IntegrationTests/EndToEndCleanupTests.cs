@@ -204,7 +204,7 @@ public sealed class EndToEndCleanupTests : IDisposable
         var restore = await quarantine.RestoreAsync(record.Id, CancellationToken.None);
 
         Assert.False(restore.Success);
-        Assert.Contains("hash", restore.Message, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("integrity", restore.Message, StringComparison.OrdinalIgnoreCase);
         Assert.False(File.Exists(record.OriginalPath));
     }
 

@@ -266,6 +266,32 @@ public sealed class SafetyEngineTests : IDisposable
     }
 
     [Fact]
+    public void MeasurementDoesNotRequireAuthorization()
+    {
+        var path = CreateFile("measure.tmp");
+        var rule = TempRule();
+
+        var measurement = new SafetyContext
+        {
+            Rule = rule,
+            AllowedRoots = rule.LocationTemplates,
+            UserAuthorized = false,
+            IsReadOnlyMeasurement = true,
+        };
+
+        var execution = new SafetyContext
+        {
+            Rule = rule,
+            AllowedRoots = rule.LocationTemplates,
+            UserAuthorized = false,
+            IsReadOnlyMeasurement = false,
+        };
+
+        Assert.True(_validator.Validate(path, measurement).IsAllowed);
+        Assert.False(_validator.Validate(path, execution).IsAllowed);
+    }
+
+    [Fact]
     public void ReparsePointIsRejectedOrSkipped()
     {
         var target = Path.Combine(_platform.Folders["TEMP"], "target");

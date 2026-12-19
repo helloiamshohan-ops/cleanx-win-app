@@ -109,6 +109,8 @@ public sealed class SqliteDatabase
     /// <summary>Schema version stored in the file (used by tests and diagnostics).</summary>
     public async Task<int> ReadSchemaVersionAsync(CancellationToken cancellationToken = default)
     {
+        await MigrateAsync(cancellationToken).ConfigureAwait(false);
+
         await using var connection = new SqliteConnection(_connectionString);
         await connection.OpenAsync(cancellationToken).ConfigureAwait(false);
         return await GetUserVersionAsync(connection, cancellationToken).ConfigureAwait(false);
@@ -119,6 +121,8 @@ public sealed class SqliteDatabase
     {
         try
         {
+            await MigrateAsync(cancellationToken).ConfigureAwait(false);
+
             await using var connection = new SqliteConnection(_connectionString);
             await connection.OpenAsync(cancellationToken).ConfigureAwait(false);
             await using var command = connection.CreateCommand();

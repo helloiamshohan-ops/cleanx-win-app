@@ -222,6 +222,14 @@ public sealed class SafetyContext
     public IReadOnlyList<string> WhitelistedPaths { get; init; } = Array.Empty<string>();
 
     public bool IsAutomatedRun { get; init; }
+
+    /// <summary>True only when the caller has explicitly authorised a destructive operation.</summary>
     public bool UserAuthorized { get; init; }
+
+    /// <summary>
+    /// True while a scan is only measuring candidates. Measurement never touches a file, so it does
+    /// not require authorisation; execution always does.
+    /// </summary>
+    public bool IsReadOnlyMeasurement { get; init; }
     public DateTime NowUtc { get; init; } = DateTime.UtcNow;
 }

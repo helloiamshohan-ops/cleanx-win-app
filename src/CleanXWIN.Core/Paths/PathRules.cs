@@ -5,7 +5,10 @@ public static class PathRules
 {
     private static readonly char[] Separators = { '\\', '/' };
 
-    /// <summary>Removes trailing separators (but keeps a bare drive root intact).</summary>
+    /// <summary>
+    /// Removes trailing separators. A bare drive root such as <c>C:\</c> becomes <c>C:</c> so that
+    /// <see cref="IsUnder"/> can compare it without a dangling separator.
+    /// </summary>
     public static string TrimTrailingSeparator(string path)
     {
         if (string.IsNullOrEmpty(path))

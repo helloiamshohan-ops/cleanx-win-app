@@ -222,7 +222,7 @@ public sealed class DefaultPathSafetyValidator : IPathSafetyValidator
         }
 
         // Layer 7: authority.
-        if (!context.UserAuthorized && context.Rule.RecoveryPolicy != "Informational")
+        if (!context.UserAuthorized && !context.IsReadOnlyMeasurement && context.Rule.RecoveryPolicy != "Informational")
         {
             return SafetyAssessment.Denied(canonical, SkipReason.Excluded, "Cleanup requires explicit user authorization.", "not-authorized");
         }

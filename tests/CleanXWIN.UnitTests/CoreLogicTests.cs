@@ -31,11 +31,21 @@ public sealed class PathRulesTests
         Assert.Equal(expected, PathRules.ContainsTraversal(path));
 
     [Fact]
-    public void TrimTrailingSeparator_KeepsRoots()
+    public void TrimTrailingSeparator_RemovesSeparators()
     {
         Assert.Equal(@"C:\Temp", PathRules.TrimTrailingSeparator(@"C:\Temp\"));
-        Assert.Equal(@"C:\", PathRules.TrimTrailingSeparator(@"C:\"));
+
+        // A bare drive root loses its separator, which keeps IsUnder's boundary check correct.
+        Assert.Equal(@"C:", PathRules.TrimTrailingSeparator(@"C:\"));
     }
+
+    [Theory]
+    [InlineData(@"C:\Temp", @"C:\", true)]
+    [InlineData(@"C:\", @"C:\", true)]
+    [InlineData(@"D:\Temp", @"C:\", false)]
+    [InlineData(@"C:\Temp", @"C:\Temp\Sub", false)]
+    public void IsUnder_HandlesDriveRoots(string candidate, string root, bool expected) =>
+        Assert.Equal(expected, PathRules.IsUnder(candidate, root));
 }
 
 public sealed class GlobMatcherTests

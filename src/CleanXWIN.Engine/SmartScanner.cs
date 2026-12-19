@@ -230,6 +230,7 @@ public sealed class SmartScanner : IScanner
                 WhitelistedPaths = _settings.Current.WhitelistedPaths,
                 IsAutomatedRun = false,
                 UserAuthorized = false,
+                IsReadOnlyMeasurement = true,
                 NowUtc = _clock.UtcNow,
             };
 
