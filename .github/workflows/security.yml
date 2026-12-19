@@ -111,6 +111,20 @@ jobs:
 
           Write-Host "Audited $($projects.Count) project(s): no vulnerable or deprecated packages reported."
 
+      - name: Probe available SQLitePCLRaw versions
+        shell: pwsh
+        continue-on-error: true
+        run: |
+          foreach ($id in @('sqlitepclraw.lib.e_sqlite3', 'sqlitepclraw.bundle_e_sqlite3', 'sqlitepclraw.core', 'sqlitepclraw.provider.e_sqlite3')) {
+            try {
+              $versions = (Invoke-RestMethod "https://api.nuget.org/v3-flatcontainer/$id/index.json").versions
+              $tail = ($versions | Select-Object -Last 6) -join ', '
+              Write-Host "::warning title=NuGet versions::$id -> $tail"
+            } catch {
+              Write-Host "::warning title=NuGet probe failed::$id -> $($_.Exception.Message)"
+            }
+          }
+
       - name: Verify every package is documented with a licence
         shell: pwsh
         run: |
