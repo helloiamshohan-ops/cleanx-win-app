@@ -44,16 +44,81 @@ jobs:
         run: dotnet build CleanXWIN.slnx -c Release --no-restore -p:TreatWarningsAsErrors=false
 
       - name: Run unit tests
+        id: unit
+        continue-on-error: true
         run: dotnet test tests/CleanXWIN.UnitTests/CleanXWIN.UnitTests.csproj -c Release --no-build --logger "trx;LogFileName=unit.trx" --results-directory artifacts/test-results
 
       - name: Run security tests
+        id: security
+        continue-on-error: true
         run: dotnet test tests/CleanXWIN.SecurityTests/CleanXWIN.SecurityTests.csproj -c Release --no-build --logger "trx;LogFileName=security.trx" --results-directory artifacts/test-results
 
       - name: Run integration tests
+        id: integration
+        continue-on-error: true
         run: dotnet test tests/CleanXWIN.IntegrationTests/CleanXWIN.IntegrationTests.csproj -c Release --no-build --logger "trx;LogFileName=integration.trx" --results-directory artifacts/test-results
 
       - name: Run UI tests
+        id: ui
+        continue-on-error: true
         run: dotnet test tests/CleanXWIN.UITests/CleanXWIN.UITests.csproj -c Release --no-build --logger "trx;LogFileName=ui.trx" --results-directory artifacts/test-results
+
+      - name: Report test results
+        if: always()
+        shell: pwsh
+        run: |
+          $failed = 0
+          $total = 0
+          $files = @()
+          if (Test-Path 'artifacts/test-results') {
+            $files = Get-ChildItem 'artifacts/test-results' -Filter *.trx -Recurse
+          }
+          foreach ($file in $files) {
+            [xml]$trx = Get-Content $file.FullName
+            $ns = New-Object System.Xml.XmlNamespaceManager($trx.NameTable)
+            $ns.AddNamespace('t', 'http://microsoft.com/schemas/VisualStudio/TeamTest/2010')
+            $results = $trx.SelectNodes('//t:UnitTestResult', $ns)
+            $total += $results.Count
+            foreach ($result in $results) {
+              if ($result.outcome -ne 'Passed') {
+                $failed++
+                $name = $result.testName
+                $message = ''
+                if ($result.Output -and $result.Output.ErrorInfo -and $result.Output.ErrorInfo.Message) {
+                  $message = ($result.Output.ErrorInfo.Message -replace "`r", ' ' -replace "`n", ' | ')
+                }
+                $stack = ''
+                if ($result.Output -and $result.Output.ErrorInfo -and $result.Output.ErrorInfo.StackTrace) {
+                  $stack = ($result.Output.ErrorInfo.StackTrace -replace "`r", ' ' -replace "`n", ' < ')
+                  if ($stack.Length -gt 400) { $stack = $stack.Substring(0, 400) }
+                }
+                Write-Host "FAILED TEST: $name :: $message :: $stack"
+                Write-Host "::error title=$name::$name :: $message :: $stack"
+              }
+            }
+          }
+          Write-Host "Test summary: $total result(s), $failed not passed."
+
+          $outcomes = @('${{ steps.unit.outcome }}', '${{ steps.security.outcome }}', '${{ steps.integration.outcome }}', '${{ steps.ui.outcome }}')
+          if ($outcomes -contains 'failure') {
+            throw 'At least one test project failed.'
+          }
+
+      - name: Enforce unit test outcome
+        if: steps.unit.outcome == 'failure'
+        run: exit 1
+
+      - name: Enforce security test outcome
+        if: steps.security.outcome == 'failure'
+        run: exit 1
+
+      - name: Enforce integration test outcome
+        if: steps.integration.outcome == 'failure'
+        run: exit 1
+
+      - name: Enforce UI test outcome
+        if: steps.ui.outcome == 'failure'
+        run: exit 1
 
       - name: Publish application (smoke publish)
         run: dotnet publish src/CleanXWIN.App/CleanXWIN.App.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=false -o artifacts/publish-smoke
