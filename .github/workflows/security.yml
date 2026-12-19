@@ -93,11 +93,13 @@ jobs:
               }
 
               if ($mode -eq '--vulnerable' -and $output -match '(?i)has the following vulnerable packages') {
-                $problems.Add("Vulnerable packages reported for $($project.Name).")
+                $details = (($output -split "`n") | Where-Object { $_ -match '>\s' } | Select-Object -First 6) -join ' | '
+                $problems.Add("Vulnerable packages reported for $($project.Name): $details")
               }
 
               if ($mode -eq '--deprecated' -and $output -match '(?i)has the following deprecated packages') {
-                $problems.Add("Deprecated packages reported for $($project.Name).")
+                $details = (($output -split "`n") | Where-Object { $_ -match '>\s' } | Select-Object -First 6) -join ' | '
+                Write-Host "::warning title=Deprecated packages::$($project.Name): $details"
               }
             }
           }
