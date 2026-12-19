@@ -415,20 +415,25 @@ jobs:
             if ($bytes.Length -ge 3 -and $bytes[0] -eq 0xEF -and $bytes[1] -eq 0xBB -and $bytes[2] -eq 0xBF) {
               $problems += "$($file.FullName): UTF-8 BOM"
             }
+
             $text = [System.Text.Encoding]::UTF8.GetString($bytes)
-            if ($text.Contains("`r`n")) { $problems += "$($file.FullName): CRLF line endings" }
-            if ($text.Contains("`t")) { $problems += "$($file.FullName): tab character" }
+            # .gitattributes pins eol=lf, so a CRLF file means an editor or tool rewrote it.
+            if ($text.Contains("`r`n")) { $problems += "$($file.FullName): CRLF line endings (expected LF)" }
+
             $lineNumber = 0
-            foreach ($line in $text -split "`n") {
+            foreach ($rawLine in $text -split "`n") {
               $lineNumber++
+              $line = $rawLine.TrimEnd("`r")
+              if ($line.Contains("`t")) { $problems += "$($file.FullName):$lineNumber: tab character" }
               if ($line -match '[ ]+$') { $problems += "$($file.FullName):$lineNumber: trailing whitespace" }
             }
           }
+
           if ($problems) {
-            $problems | Select-Object -First 20 | ForEach-Object { Write-Host "::error::$_" }
+            $problems | Select-Object -First 20 | ForEach-Object { Write-Output "::error::$_" }
             throw "$($problems.Count) formatting problem(s) found."
           }
-          Write-Host "Formatting hygiene OK in $($files.Count) files."
+          Write-Output "Formatting hygiene OK in $($files.Count) files."
 
       - name: Verify no outbound network code
         shell: pwsh
