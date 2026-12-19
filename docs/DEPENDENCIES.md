@@ -13,6 +13,7 @@ listed here with its licence. The `security.yml` workflow fails when a package v
 | Microsoft.Data.Sqlite | 10.0.0 | MIT | local persistence (SQLite itself is public domain) |
 | Serilog | 4.2.0 | Apache-2.0 | local diagnostic logging |
 | Serilog.Sinks.File | 6.0.0 | Apache-2.0 | rolling log file |
+| SQLitePCLRaw.lib.e_sqlite3 | 3.50.3 | Public domain | native SQLite 3.50.3 binary, pinned above CVE-2025-6965 |
 
 ## Tests only (not shipped)
 
