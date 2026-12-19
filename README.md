@@ -140,6 +140,10 @@ Architecture, layering rules and data flow: [docs/ARCHITECTURE.md](docs/ARCHITEC
 | [WINDOWS_COMPATIBILITY](docs/WINDOWS_COMPATIBILITY.md) | Supported builds, behaviours, elevation |
 | [RELEASE_PROCESS](docs/RELEASE_PROCESS.md) | Versioning, CI/CD, tagging, checksums |
 | [USER_GUIDE](docs/USER_GUIDE.md) | Walk-through for end users |
+| [DEPENDENCIES](docs/DEPENDENCIES.md) | Package versions, licences and the CI audit |
+
+Release evidence, test results and known limitations for 1.0.0 are recorded in
+[DELIVERY_REPORT.md](DELIVERY_REPORT.md).
 
 ---
 
