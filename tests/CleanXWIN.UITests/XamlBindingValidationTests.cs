@@ -29,7 +29,7 @@ using Xunit;
 /// </summary>
 public sealed class XamlBindingValidationTests
 {
-    private static readonly string SourceRoot = Path.Combine(AppContext.BaseDirectory, "XamlSources");
+    private static readonly string SourceRoot = LocateSourceRoot();
 
     private static readonly XNamespace XamlNamespace = XNamespace.Get("http://schemas.microsoft.com/winfx/2006/xaml");
 
@@ -179,6 +179,33 @@ public sealed class XamlBindingValidationTests
         return results;
     }
 
+    /// <summary>
+    /// The XAML files are copied next to the test assembly by the project file; the repository
+    /// layout is used as a fallback so the validator also works from a plain build tree.
+    /// </summary>
+    private static string LocateSourceRoot()
+    {
+        var copied = Path.Combine(AppContext.BaseDirectory, "XamlSources");
+        if (Directory.Exists(Path.Combine(copied, "Views")))
+        {
+            return copied;
+        }
+
+        var directory = new DirectoryInfo(AppContext.BaseDirectory);
+        while (directory is not null)
+        {
+            var candidate = Path.Combine(directory.FullName, "src", "CleanXWIN.App");
+            if (Directory.Exists(Path.Combine(candidate, "Views")))
+            {
+                return candidate;
+            }
+
+            directory = directory.Parent;
+        }
+
+        return copied;
+    }
+
     private static XDocument LoadView(string fileName)
     {
         var path = Path.Combine(SourceRoot, "Views", fileName);
@@ -198,7 +225,8 @@ public sealed class XamlBindingValidationTests
 
         foreach (var template in document.Descendants().Where(element => element.Name.LocalName == "DataTemplate"))
         {
-            var typeAttribute = template.Attribute(XamlNamespace + "Type")?.Value;
+            var typeAttribute = template.Attribute("DataType")?.Value
+                ?? template.Attribute(XamlNamespace + "DataType")?.Value;
             if (typeAttribute is null)
             {
                 continue;
