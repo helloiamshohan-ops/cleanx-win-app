@@ -183,10 +183,175 @@ jobs:
 
           Write-Host "Start-up succeeded; main window title: '$title'"
 
+          # The window must stay up: a deferred binding or dispatcher exception would close the
+          # process shortly after the first frame.
+          $settle = (Get-Date).AddSeconds(8)
+          while ((Get-Date) -lt $settle) {
+            Start-Sleep -Seconds 1
+            if ($process.HasExited) {
+              throw "CleanXWIN exited shortly after the main window appeared (exit code $($process.ExitCode))."
+            }
+          }
+          Write-Host 'Application stayed alive after the main window appeared.'
+
           $null = $process.CloseMainWindow()
           Start-Sleep -Seconds 3
           if (-not $process.HasExited) { $process.Kill() }
           Write-Host "Application closed after window shutdown."
+
+  installer-smoke:
+    name: Installer and portable package smoke test
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+          dotnet-quality: 'ga'
+
+      - name: Read the product version
+        id: version
+        shell: pwsh
+        run: |
+          [xml]$props = Get-Content 'Directory.Build.props'
+          $version = $props.Project.PropertyGroup.Version
+          if ($version -notmatch '^\d+\.\d+\.\d+$') { throw "Unexpected version '$version'." }
+          "version=$version" >> $env:GITHUB_OUTPUT
+          Write-Host "Product version: $version"
+
+      - name: Publish self-contained build
+        run: >
+          dotnet publish src/CleanXWIN.App/CleanXWIN.App.csproj
+          -c Release -r win-x64 --self-contained true
+          -p:PublishSingleFile=false -p:DebugType=embedded
+          -o publish/CleanXWIN
+
+      - name: Prepare publish folder
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path publish/CleanXWIN/Assets | Out-Null
+          Copy-Item src/CleanXWIN.App/Assets/app.ico publish/CleanXWIN/Assets/app.ico -Force
+          Copy-Item LICENSE publish/CleanXWIN/LICENSE.txt -Force
+          Copy-Item docs/USER_GUIDE.md publish/CleanXWIN/USER_GUIDE.md -Force
+
+      - name: Build the portable package
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path artifacts | Out-Null
+          Compress-Archive -Path publish/CleanXWIN/* -DestinationPath artifacts/CleanXWIN-Portable-x64.zip -CompressionLevel Optimal -Force
+          Get-Item artifacts/CleanXWIN-Portable-x64.zip | Select-Object Name, Length | Format-Table
+
+      - name: Verify the portable package extracts and is self-contained
+        shell: pwsh
+        run: |
+          $extract = Join-Path $env:RUNNER_TEMP 'portable-extract'
+          if (Test-Path $extract) { Remove-Item $extract -Recurse -Force }
+          Expand-Archive -Path artifacts/CleanXWIN-Portable-x64.zip -DestinationPath $extract
+          $exe = Join-Path $extract 'CleanXWIN.exe'
+          if (-not (Test-Path $exe)) { throw 'CleanXWIN.exe is missing from the portable package.' }
+
+          $runtimeFiles = @(Get-ChildItem $extract -Filter 'coreclr.dll')
+          if ($runtimeFiles.Count -ne 1) { throw 'The portable package does not contain the .NET runtime (coreclr.dll).' }
+
+          $managed = @(Get-ChildItem $extract -Filter '*.dll')
+          if ($managed.Count -lt 50) { throw "Expected a self-contained payload, found only $($managed.Count) assemblies." }
+          foreach ($required in @('LICENSE.txt','USER_GUIDE.md')) {
+            if (-not (Test-Path (Join-Path $extract $required))) { throw "$required is missing from the portable package." }
+          }
+          Write-Host "Portable package OK: $($managed.Count) assemblies, runtime present."
+
+      - name: Locate Inno Setup compiler
+        id: iscc
+        shell: pwsh
+        run: |
+          $candidates = @(
+            "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe",
+            "$env:ProgramFiles\Inno Setup 6\ISCC.exe"
+          )
+          $iscc = $candidates | Where-Object { Test-Path $_ } | Select-Object -First 1
+          if (-not $iscc) {
+            choco install innosetup --no-progress -y
+            $iscc = $candidates | Where-Object { Test-Path $_ } | Select-Object -First 1
+          }
+          if (-not $iscc) { throw 'ISCC.exe not found even after installing Inno Setup.' }
+          "path=$iscc" >> $env:GITHUB_OUTPUT
+
+      - name: Compile the installer
+        shell: pwsh
+        run: |
+          $iscc = '${{ steps.iscc.outputs.path }}'
+          $output = (& $iscc "/DMyAppVersion=${{ steps.version.outputs.version }}" "/DSourceDir=$PWD\publish\CleanXWIN" "/DOutputDir=$PWD\artifacts" 'installer/CleanXWIN.iss' 2>&1 | Out-String)
+          Write-Host $output
+          if ($LASTEXITCODE -ne 0) { throw "ISCC failed with exit code $LASTEXITCODE" }
+          if (-not (Test-Path 'artifacts/CleanXWIN-Setup-x64.exe')) { throw 'Installer was not produced.' }
+
+      - name: Install silently, launch, then uninstall
+        shell: pwsh
+        run: |
+          $installDir = Join-Path $env:LOCALAPPDATA 'CleanXWIN-Installer-Test'
+          $userData = Join-Path $env:LOCALAPPDATA 'CleanXWIN'
+          if (Test-Path $installDir) { Remove-Item $installDir -Recurse -Force }
+
+          $setup = Join-Path $PWD 'artifacts/CleanXWIN-Setup-x64.exe'
+          $process = Start-Process -FilePath $setup -PassThru -Wait -ArgumentList @(
+            '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/SP-','/CURRENTUSER',"/DIR=$installDir")
+          if ($process.ExitCode -ne 0) { throw "Installer failed with exit code $($process.ExitCode)." }
+
+          $exe = Join-Path $installDir 'CleanXWIN.exe'
+          if (-not (Test-Path $exe)) { throw "The installer did not place CleanXWIN.exe in $installDir." }
+          $uninstaller = Get-ChildItem $installDir -Filter 'unins*.exe' | Select-Object -First 1
+          if (-not $uninstaller) { throw 'The installer did not create an uninstaller.' }
+
+          $info = (Get-Item $exe).VersionInfo
+          Write-Host "Installed file version: $($info.FileVersion), product: $($info.ProductName)"
+          if ($info.FileVersion -notlike "${{ steps.version.outputs.version }}*") {
+            throw "Installed file version '$($info.FileVersion)' does not match ${{ steps.version.outputs.version }}."
+          }
+
+          $programs = Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs'
+          $shortcut = Join-Path $programs 'CLEANX WIN.lnk'
+          if (-not (Test-Path $shortcut)) { Write-Warning "Start menu shortcut not found at $shortcut (per-user install path may differ)." }
+
+          $app = Start-Process -FilePath $exe -PassThru
+          $deadline = (Get-Date).AddSeconds(90)
+          $title = ''
+          while ((Get-Date) -lt $deadline) {
+            Start-Sleep -Seconds 2
+            if ($app.HasExited) { throw "The installed application exited during start-up with code $($app.ExitCode)." }
+            $app.Refresh()
+            $title = $app.MainWindowTitle
+            if ($title -like '*CleanX WIN*') { break }
+          }
+          if ($title -notlike '*CleanX WIN*') {
+            if (-not $app.HasExited) { $app.Kill() }
+            throw "The installed application never showed its main window (last title '$title')."
+          }
+          Write-Host "Installed application started: '$title'"
+          $null = $app.CloseMainWindow()
+          Start-Sleep -Seconds 3
+          if (-not $app.HasExited) { $app.Kill() }
+
+          $uninstall = Start-Process -FilePath $uninstaller.FullName -PassThru -Wait -ArgumentList @(
+            '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/SP-')
+          if ($uninstall.ExitCode -ne 0) { throw "Uninstaller failed with exit code $($uninstall.ExitCode)." }
+
+          $removed = $false
+          for ($i = 0; $i -lt 20; $i++) {
+            if (-not (Test-Path $exe)) { $removed = $true; break }
+            Start-Sleep -Seconds 2
+          }
+          if (-not $removed) { throw "Uninstall left $exe behind." }
+          Write-Host 'Uninstall removed the application files.'
+
+          if (Test-Path $userData) {
+            Write-Host "User data kept by design at $userData (documented policy: uninstall never destroys history)."
+          } else {
+            Write-Host 'No user data directory was created during this run.'
+          }
 
   policy:
     name: Repository policy checks
@@ -239,6 +404,46 @@ jobs:
           }
           if ($offenders) { throw "ProgressBar.Value binds two-way by default; declare Mode=OneWay: $($offenders -join ', ')" }
           Write-Host 'Progress bar value bindings are explicitly one-way.'
+
+      # Implemented in bash with `git ls-files` so it inspects exactly the tracked files and can be
+      # reproduced locally with the same commands.
+      - name: Verify source formatting hygiene
+        shell: bash
+        run: |
+          set -euo pipefail
+          problems=0
+          checked=0
+          while IFS= read -r file; do
+            case "$file" in
+              *.cs|*.xaml) ;;
+              *) continue ;;
+            esac
+            checked=$((checked + 1))
+
+            if [ "$(head -c 3 "$file" | od -An -tx1 | tr -d ' \n')" = "efbbbf" ]; then
+              echo "::error file=$file::UTF-8 byte-order mark"
+              problems=$((problems + 1))
+            fi
+            if grep -qU $'\r' "$file"; then
+              echo "::error file=$file::CRLF line endings (the repository is pinned to LF)"
+              problems=$((problems + 1))
+            fi
+            if grep -qP '\t' "$file"; then
+              echo "::error file=$file::tab character (four spaces are used for indentation)"
+              problems=$((problems + 1))
+            fi
+            if grep -qP '[ ]+$' "$file"; then
+              echo "::error file=$file::trailing whitespace"
+              problems=$((problems + 1))
+            fi
+          done < <(git ls-files 'src/*' 'tests/*')
+
+          echo "Checked $checked tracked source files."
+          if [ "$problems" -ne 0 ]; then
+            echo "$problems formatting problem(s) found."
+            exit 1
+          fi
+          echo "Formatting hygiene OK."
 
       - name: Verify no outbound network code
         shell: pwsh

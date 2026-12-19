@@ -8,7 +8,7 @@
 #define MyAppUrl "https://github.com/helloiamshohan-ops/cleanx-win-app"
 
 #ifndef MyAppVersion
-  #define MyAppVersion "1.0.0"
+  #define MyAppVersion "1.0.1"
 #endif
 #ifndef SourceDir
   #define SourceDir "..\publish\CleanXWIN"

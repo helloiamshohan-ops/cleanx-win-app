@@ -1,0 +1,12 @@
+# Normalise text files to LF so the working tree, CI and the formatting gate agree on
+# line endings regardless of the git installation's core.autocrlf setting.
+* text=auto eol=lf
+
+*.png binary
+*.ico binary
+*.jpg binary
+*.zip binary
+*.exe binary
+*.dll binary
+*.db binary
+*.trx binary

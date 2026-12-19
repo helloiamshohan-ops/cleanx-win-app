@@ -3,13 +3,16 @@
 ## Before you install
 
 1. Download from the repository's **Releases** page only.
-2. Verify the checksum:
+2. Verify the checksum of every file you downloaded:
 
    ```powershell
    Get-FileHash .\CleanXWIN-Setup-x64.exe -Algorithm SHA256
+   Get-FileHash .\CleanXWIN-Portable-x64.zip -Algorithm SHA256
+   Get-Content .\SHA256SUMS.txt
    ```
 
-   Compare with the matching line in `SHA256SUMS.txt` from the same release.
+   `SHA256SUMS.txt` lists the installer, the portable ZIP, `RELEASE-NOTES.md` and
+   `BUILD-INFO.txt`. Each hash must match the line with the same file name.
 
 3. Expect a SmartScreen warning. The binaries are unsigned (no Authenticode certificate), so
    Windows will say *"Windows protected your PC"*. After verifying the checksum, use
@@ -41,6 +44,25 @@ Silent install for managed machines:
 3. Data still goes to `%LocalAppData%\CleanXWIN`; delete that folder to remove all traces.
 
 The portable build and the installer contain the same self-contained binaries.
+
+## Upgrade
+
+Upgrading from 1.0.0 works in place:
+
+* Run the newer installer; it detects the existing installation (same `AppId`) and replaces the
+  program files. There is no second copy in *Installed apps*.
+* `%LocalAppData%\CleanXWIN` is **not** touched: settings, scan and cleanup history, quarantine
+  records and the SQLite database survive the upgrade. The schema migrates forward automatically and
+  the migration runs before the version is reported.
+* Downgrading is not supported. If you must go back, keep a copy of `%LocalAppData%\CleanXWIN`
+  before upgrading.
+
+## Verifying a release
+
+A 1.0.1 release publishes five files: `CleanXWIN-Setup-x64.exe`, `CleanXWIN-Portable-x64.zip`,
+`RELEASE-NOTES.md`, `BUILD-INFO.txt` and `SHA256SUMS.txt`. `BUILD-INFO.txt` records the exact source
+commit, the workflow run and the signing status, so a binary can always be traced to the commit that
+produced it.
 
 ## Requirements
 

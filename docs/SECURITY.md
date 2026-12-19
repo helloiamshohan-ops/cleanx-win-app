@@ -154,3 +154,10 @@ and the shortest reproduction you can build using a synthetic folder tree.
 4. `SafetyLevel` is `Safe` or `Caution`; `Risky` rules are never default-selected.
 5. `RecoveryPolicy` is `Quarantine`.
 6. `Validate()` passes and the security tests still pass.
+
+## Release review
+
+The security review performed for a given release — the gates that ran, the dependency inventory,
+the findings and the items that could not be verified — is recorded in
+[FINAL_SECURITY_REPORT.md](FINAL_SECURITY_REPORT.md). Vulnerability reporting is described in the
+repository-root [SECURITY.md](../SECURITY.md).
