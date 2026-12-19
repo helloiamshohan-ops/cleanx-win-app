@@ -89,7 +89,7 @@
                 <DockPanel>
                     <Grid DockPanel.Dock="Top" Margin="0,0,0,10">
                         <TextBlock Text="FILES IN SELECTED CATEGORY" Style="{StaticResource SectionHeader}" VerticalAlignment="Center" />
-                        <ProgressBar Style="{StaticResource AppProgressBar}" Value="{Binding Progress}" Maximum="1" Width="160" HorizontalAlignment="Right" />
+                        <ProgressBar Style="{StaticResource AppProgressBar}" Value="{Binding Progress, Mode=OneWay}" Maximum="1" Width="160" HorizontalAlignment="Right" />
                     </Grid>
 
                     <DataGrid Style="{StaticResource AppDataGrid}" ItemsSource="{Binding Items}">

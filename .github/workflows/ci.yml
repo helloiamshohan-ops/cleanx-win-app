@@ -138,6 +138,56 @@ jobs:
           path: artifacts/test-results
           if-no-files-found: warn
 
+  startup-smoke:
+    name: Windows startup smoke test
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+          dotnet-quality: 'ga'
+
+      - name: Publish self-contained build
+        run: dotnet publish src/CleanXWIN.App/CleanXWIN.App.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=false -o artifacts/startup-smoke
+
+      # Regression guard for issue #4: a TwoWay binding to a read-only view-model property
+      # throws while the window loads, so the application has to be launched for real.
+      - name: Launch the application and verify the main window
+        shell: pwsh
+        run: |
+          $exe = Join-Path $env:GITHUB_WORKSPACE 'artifacts/startup-smoke/CleanXWIN.exe'
+          if (-not (Test-Path $exe)) { throw "Expected published executable at $exe" }
+
+          $process = Start-Process -FilePath $exe -PassThru
+          $deadline = (Get-Date).AddSeconds(90)
+          $title = ''
+          while ((Get-Date) -lt $deadline) {
+            Start-Sleep -Seconds 2
+            if ($process.HasExited) {
+              throw "CleanXWIN exited during start-up with code $($process.ExitCode)."
+            }
+            $process.Refresh()
+            $title = $process.MainWindowTitle
+            if ($title -like '*CleanX WIN*') { break }
+          }
+
+          if ($title -notlike '*CleanX WIN*') {
+            if (-not $process.HasExited) { $process.Kill() }
+            throw "The main window never appeared; last window title was '$title'."
+          }
+
+          Write-Host "Start-up succeeded; main window title: '$title'"
+
+          $null = $process.CloseMainWindow()
+          Start-Sleep -Seconds 3
+          if (-not $process.HasExited) { $process.Kill() }
+          Write-Host "Application closed after window shutdown."
+
   policy:
     name: Repository policy checks
     runs-on: windows-latest
@@ -172,6 +222,23 @@ jobs:
             if ($hits) { throw "Forbidden security-tampering pattern '$pattern' found: $($hits.Path -join ', ')" }
           }
           Write-Host 'Safety invariants satisfied.'
+
+      # Belt and braces next to the XAML binding tests in tests/CleanXWIN.UITests.
+      - name: Verify progress bar bindings are explicitly one-way
+        shell: pwsh
+        run: |
+          $offenders = @()
+          foreach ($file in Get-ChildItem -Path src/CleanXWIN.App -Recurse -Include *.xaml) {
+            $lineNumber = 0
+            foreach ($line in Get-Content $file.FullName) {
+              $lineNumber++
+              if ($line -match '<ProgressBar' -and $line -match 'Value="\{Binding' -and $line -notmatch 'Mode=OneWay') {
+                $offenders += "$($file.FullName):$lineNumber"
+              }
+            }
+          }
+          if ($offenders) { throw "ProgressBar.Value binds two-way by default; declare Mode=OneWay: $($offenders -join ', ')" }
+          Write-Host 'Progress bar value bindings are explicitly one-way.'
 
       - name: Verify no outbound network code
         shell: pwsh
