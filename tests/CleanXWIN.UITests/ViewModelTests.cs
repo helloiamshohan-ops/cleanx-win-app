@@ -118,8 +118,13 @@ public sealed class ViewModelTests
         public Task<ReportDocument> BuildScanReportAsync(string? sessionId, CancellationToken cancellationToken = default) =>
             Task.FromResult(new ReportDocument { Title = "Scan", Kind = "Scan", Summary = "ok" });
 
-        public Task<ReportRecord> ExportAsync(ReportDocument document, string format, string destinationDirectory, CancellationToken cancellationToken = default) =>
-            Task.FromResult(new ReportRecord { Kind = document.Kind, Format = format, FilePath = Path.Combine(destinationDirectory, "report." + format) });
+        public Task<ReportFile> ExportAsync(ReportDocument document, string format, string destinationDirectory, CancellationToken cancellationToken = default) =>
+            Task.FromResult(new ReportFile
+            {
+                FilePath = Path.Combine(destinationDirectory, "report." + format),
+                Format = format,
+                SizeBytes = 128,
+            });
 
         public Task<IReadOnlyList<ReportRecord>> GetHistoryAsync(int count, CancellationToken cancellationToken = default) =>
             Task.FromResult<IReadOnlyList<ReportRecord>>(Array.Empty<ReportRecord>());
@@ -132,10 +137,18 @@ public sealed class ViewModelTests
         public StubPage(string key, string title)
         {
             _key = key;
-            Title = title;
+            _title = title;
         }
 
+        private readonly string _title;
+
         public override string Key => _key;
+
+        public override string Title => _title;
+
+        public override string Subtitle => "subtitle";
+
+        public override string Glyph => "\uE80F";
 
         public int LoadCount { get; private set; }
 
@@ -337,6 +350,12 @@ public sealed class ViewModelTests
     private sealed class FailingPage : PageViewModelBase
     {
         public override string Key => "failing";
+
+        public override string Title => "Failing";
+
+        public override string Subtitle => "Failure handling";
+
+        public override string Glyph => "\uE783";
 
         public override Task LoadAsync(CancellationToken cancellationToken = default) =>
             RunGuardedAsync(() => throw new InvalidOperationException("boom"), "Testing failure");
