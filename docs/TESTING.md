@@ -16,12 +16,14 @@ In CI each project runs separately and publishes TRX results as artifacts (`test
 
 ## Layout
 
-| Project | Focus | Typical count |
+| Project | Focus | Test methods |
 | --- | --- | --- |
-| `CleanXWIN.UnitTests` | Path rules, glob matching, humanising, rule catalogue validation, dashboard aggregation, report building/export, settings, automation validation, optimizer recommendations, startup analysis | ~40 |
-| `CleanXWIN.SecurityTests` | Safety engine rejections, executor authorisation, reparse-point handling, permanent-delete refusal | ~20 |
-| `CleanXWIN.IntegrationTests` | SQLite schema, settings/history/quarantine/job/audit persistence, full scan → quarantine → restore pipeline, tamper detection, purge planning | ~15 |
-| `CleanXWIN.UITests` | Shell navigation and page activation, toast suppression, settings and reports view models, guarded error handling | ~12 |
+| `CleanXWIN.UnitTests` | Path rules, glob matching, humanising, rule catalogue validation, dashboard aggregation, report building/export, settings, automation validation and exit codes, optimizer recommendations, startup analysis | 34 |
+| `CleanXWIN.SecurityTests` | Safety engine rejections, measurement-versus-execution authorisation, executor guarantees, reparse-point handling, permanent-delete refusal | 24 |
+| `CleanXWIN.IntegrationTests` | SQLite schema, settings/history/quarantine/job/audit persistence, full scan → quarantine → restore pipeline, tamper detection, purge planning | 13 |
+| `CleanXWIN.UITests` | Shell navigation and page activation, toast suppression, settings and reports view models, guarded error handling | 13 |
+
+Theory methods expand into several cases, so the reported test count is higher than the method count.
 
 ## Isolation rules
 
