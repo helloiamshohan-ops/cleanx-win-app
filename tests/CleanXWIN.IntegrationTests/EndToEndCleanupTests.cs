@@ -44,8 +44,6 @@ public sealed class EndToEndCleanupTests : IDisposable
 
     public void Dispose()
     {
-        _database.Dispose();
-        _historyDatabase.Dispose();
         try
         {
             if (Directory.Exists(_root))
@@ -224,8 +222,8 @@ public sealed class EndToEndCleanupTests : IDisposable
             CancellationToken.None);
 
         var plan = await quarantine.EvaluatePurgeAsync(0, CancellationToken.None);
-        Assert.Single(plan.Items);
-        Assert.Equal(old.Id, plan.Items[0].Id);
+        Assert.Single(plan.ExpiredItems);
+        Assert.Equal(old.Id, plan.ExpiredItems[0].Id);
     }
 
     [Fact]
@@ -233,7 +231,7 @@ public sealed class EndToEndCleanupTests : IDisposable
     {
         CreateTempFile("audit.tmp", "data", 5);
 
-        var auditStore = new SqliteAppDataStore(_database);
+        var auditStore = new SqliteQuarantineStore(_database);
         var audit = new AuditLogger(auditStore, _platform, new SystemClock());
         var store = new SqliteQuarantineStore(_database);
         var quarantine = new QuarantineService(_fileSystem, store, new Sha256Hasher(_fileSystem), new SystemClock(), audit);
@@ -245,7 +243,7 @@ public sealed class EndToEndCleanupTests : IDisposable
 
         await quarantine.RestoreAsync(record.Id, CancellationToken.None);
 
-        var entries = await auditStore.GetAuditLogAsync(20);
+        var entries = await new SqliteAppDataStore(_database).GetAuditLogAsync(20);
         Assert.Contains(entries, e => e.Action.Contains("quarantine", StringComparison.OrdinalIgnoreCase));
         Assert.Contains(entries, e => e.Action.Contains("restore", StringComparison.OrdinalIgnoreCase));
     }

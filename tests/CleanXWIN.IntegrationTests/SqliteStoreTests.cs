@@ -20,7 +20,6 @@ public sealed class SqliteStoreTests : IDisposable
 
     public void Dispose()
     {
-        _database.Dispose();
         try
         {
             if (Directory.Exists(_directory))
@@ -36,7 +35,7 @@ public sealed class SqliteStoreTests : IDisposable
     [Fact]
     public async Task DatabaseInitialisesWithSchemaVersionOne()
     {
-        Assert.Equal(1, await _database.GetSchemaVersionAsync());
+        Assert.Equal(1, await _database.ReadSchemaVersionAsync());
         Assert.True(await _database.CheckIntegrityAsync());
     }
 
@@ -44,10 +43,10 @@ public sealed class SqliteStoreTests : IDisposable
     public async Task BackupProducesAReadableCopy()
     {
         var destination = Path.Combine(_directory, "backups");
-        var path = await _database.BackupAsync(destination);
+        var path = await _database.BackupToAsync(destination);
 
         Assert.True(File.Exists(path));
-        using var copy = new SqliteDatabase(path);
+        var copy = new SqliteDatabase(path);
         Assert.True(await copy.CheckIntegrityAsync());
     }
 
@@ -179,21 +178,23 @@ public sealed class SqliteStoreTests : IDisposable
     public async Task AuditLogPersistsEntries()
     {
         var store = new SqliteAppDataStore(_database);
-        var logger = new CleanXWIN.Core.Audit.AuditLogger(store, new TestPlatformInfo(), new SystemClock());
+        var auditStore = new SqliteQuarantineStore(_database);
+        var logger = new CleanXWIN.Core.Audit.AuditLogger(auditStore, new TestPlatformInfo(), new SystemClock());
 
         await logger.LogAsync(new AuditEntry
         {
+            Area = "Cleanup",
             Action = "cleanup",
-            Outcome = "success",
+            Outcome = "Success",
+            Subject = "user-temp",
             Detail = "quarantined 2 files",
-            CategoryId = "user-temp",
-            BytesAffected = 300,
         });
 
         var entries = await store.GetAuditLogAsync(10);
         Assert.Single(entries);
         Assert.Equal("cleanup", entries[0].Action);
-        Assert.True(entries[0].Success);
+        Assert.Equal("Success", entries[0].Outcome);
+        Assert.Equal("user-temp", entries[0].Subject);
     }
 
     [Fact]
