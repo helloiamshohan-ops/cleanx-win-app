@@ -26,6 +26,11 @@ Adversaries and failure modes:
 | Restore writes corrupted data | SHA-256 re-verified against the quarantine record before writing |
 | Automation cleans more than approved | Quarantine-only mode, approved-category allow-list, interactive-only rules refused |
 
+Supply-chain checks in CI: CodeQL (`security-extended`), `dotnet package list --vulnerable
+--deprecated` for every project, and a check that every pinned package has a licence entry in
+[docs/DEPENDENCIES.md](DEPENDENCIES.md). GitHub's dependency-review action is not available because
+the repository dependency graph is disabled, so those checks run without that feature.
+
 Not defended against: an attacker who already has code execution as the user, a compromised
 Windows installation, or a malicious NuGet package that passes review. Supply-chain review is
 manual (pinned versions, central package management, `dotnet list package --vulnerable` in CI).
