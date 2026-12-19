@@ -274,6 +274,13 @@ public sealed class SmartScanner : IScanner
                     var assessment = _safety.Validate(file, context);
                     if (!assessment.IsAllowed)
                     {
+                        // Pattern mismatches are not candidates at all; every other rejection is work
+                        // the user should be able to see was skipped.
+                        if (assessment.Reason is not (SkipReason.PatternNotAllowed or SkipReason.NotFound))
+                        {
+                            category.SkippedNotRetained++;
+                        }
+
                         if (skippedRetained < MaxSkippedItemsPerCategory && assessment.Reason is SkipReason.Locked or SkipReason.AccessDenied or SkipReason.ProtectedPath)
                         {
                             category.Items.Add(new ScanItem
@@ -315,6 +322,11 @@ public sealed class SmartScanner : IScanner
         if (accessErrors > 0)
         {
             notes.Add($"{accessErrors:N0} location(s) could not be read (access denied or in use).");
+        }
+
+        if (category.SkippedNotRetained > 0)
+        {
+            notes.Add($"{category.SkippedNotRetained:N0} item(s) were skipped by safety rules (too recent, whitelisted or protected).");
         }
 
         category.Status = CategoryScanStatus.Completed;

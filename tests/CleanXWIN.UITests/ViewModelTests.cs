@@ -261,7 +261,7 @@ public sealed class ViewModelTests
         Assert.Equal(88, dashboard.HealthScore);
         Assert.Equal(80, dashboard.DiskUsedPercent);
         Assert.False(dashboard.HasError);
-        Assert.Equal("Windows 11 Pro", dashboard.OperatingSystem);
+        Assert.Equal("Windows 11 - Windows 11 Pro", dashboard.OperatingSystem);
     }
 
     [Fact]

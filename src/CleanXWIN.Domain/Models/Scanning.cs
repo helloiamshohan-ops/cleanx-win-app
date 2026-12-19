@@ -47,9 +47,15 @@ public sealed class ScanCategory
     public string? StatusDetail { get; set; }
     public List<ScanItem> Items { get; } = new();
 
+    /// <summary>
+    /// Candidates blocked by a safety rule that are not retained as detail rows (for example files
+    /// that are too recent). They are still counted so a scan cannot silently hide skipped work.
+    /// </summary>
+    public int SkippedNotRetained { get; set; }
+
     public long TotalBytes => OverrideTotalBytes ?? Items.Where(i => i.IsEligible).Sum(i => i.SizeBytes);
     public int FilesFound => OverrideFileCount ?? Items.Count(i => i.IsEligible);
-    public int FilesSkipped => Items.Count(i => !i.IsEligible);
+    public int FilesSkipped => Items.Count(i => !i.IsEligible) + SkippedNotRetained;
 }
 
 /// <summary>Incremental progress emitted while scanning or cleaning.</summary>
