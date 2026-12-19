@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <RootNamespace>CleanXWIN.UnitTests</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="coverlet.collector" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\CleanXWIN.Core\CleanXWIN.Core.csproj" />
+    <ProjectReference Include="..\..\src\CleanXWIN.Data\CleanXWIN.Data.csproj" />
+    <ProjectReference Include="..\..\src\CleanXWIN.Domain\CleanXWIN.Domain.csproj" />
+    <ProjectReference Include="..\..\src\CleanXWIN.Engine\CleanXWIN.Engine.csproj" />
+    <ProjectReference Include="..\..\src\CleanXWIN.Shared\CleanXWIN.Shared.csproj" />
+    <ProjectReference Include="..\..\src\CleanXWIN.Modules.Automation\CleanXWIN.Modules.Automation.csproj" />
+    <ProjectReference Include="..\..\src\CleanXWIN.Modules.DeepCleaner\CleanXWIN.Modules.DeepCleaner.csproj" />
+    <ProjectReference Include="..\..\src\CleanXWIN.Modules.Optimizer\CleanXWIN.Modules.Optimizer.csproj" />
+    <ProjectReference Include="..\..\src\CleanXWIN.Modules.Recovery\CleanXWIN.Modules.Recovery.csproj" />
+    <ProjectReference Include="..\..\src\CleanXWIN.Modules.SmartCleaner\CleanXWIN.Modules.SmartCleaner.csproj" />
+    <ProjectReference Include="..\..\src\CleanXWIN.Modules.Startup\CleanXWIN.Modules.Startup.csproj" />
+    <ProjectReference Include="..\..\src\CleanXWIN.Modules.Registry\CleanXWIN.Modules.Registry.csproj" />
+    <ProjectReference Include="..\..\src\CleanXWIN.Modules.Privacy\CleanXWIN.Modules.Privacy.csproj" />
+    <ProjectReference Include="..\..\src\CleanXWIN.Modules.Uninstaller\CleanXWIN.Modules.Uninstaller.csproj" />
+    <ProjectReference Include="..\..\src\CleanXWIN.Modules.SystemTools\CleanXWIN.Modules.SystemTools.csproj" />
+    <ProjectReference Include="..\..\src\CleanXWIN.Modules.DiskAnalyzer\CleanXWIN.Modules.DiskAnalyzer.csproj" />
+  </ItemGroup>
+</Project>

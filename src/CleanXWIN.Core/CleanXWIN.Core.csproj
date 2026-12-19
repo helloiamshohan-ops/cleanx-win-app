@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>CleanXWIN.Core</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\CleanXWIN.Domain\CleanXWIN.Domain.csproj" />
+    <ProjectReference Include="..\CleanXWIN.Shared\CleanXWIN.Shared.csproj" />
+  </ItemGroup>
+</Project>

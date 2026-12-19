@@ -1,0 +1,132 @@
+<UserControl x:Class="CleanXWIN.App.Views.SystemToolsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="360" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <Border Grid.Column="0" Style="{StaticResource Card}" Margin="0,0,12,0">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Top" Text="TOOLS" Style="{StaticResource SectionHeader}" />
+                <Button DockPanel.Dock="Bottom" Style="{StaticResource SecondaryButton}" Content="Save diagnostic bundle" Command="{Binding SaveBundleCommand}" IsEnabled="{Binding CanInteract}" Margin="0,10,0,0" />
+                <ScrollViewer Style="{StaticResource PageRoot}">
+                    <ItemsControl ItemsSource="{Binding ToolItems}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Style="{StaticResource CardAlt}" Margin="0,0,0,8">
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="13" />
+                                        <TextBlock Text="{Binding Description}" Style="{StaticResource MutedText}" FontSize="11" Margin="0,3,0,0" />
+                                        <TextBlock Text="{Binding CommandLine}" Style="{StaticResource MonoText}" FontSize="11" Margin="0,4,0,0" />
+                                        <Grid Margin="0,8,0,0">
+                                            <Border Style="{StaticResource Badge}" HorizontalAlignment="Left">
+                                                <TextBlock Text="{Binding ElevationBadge}" FontSize="10" Foreground="{StaticResource TextSecondaryBrush}" />
+                                            </Border>
+                                            <Button HorizontalAlignment="Right"
+                                                    Style="{StaticResource SecondaryButton}"
+                                                    Content="Run"
+                                                    Padding="12,4"
+                                                    Command="{Binding DataContext.RunToolCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                    CommandParameter="{Binding Definition.Id}" />
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </DockPanel>
+        </Border>
+
+        <Grid Grid.Column="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <Border Grid.Row="0" Style="{StaticResource Card}">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Top" Text="OUTPUT" Style="{StaticResource SectionHeader}" />
+                    <TextBox Style="{StaticResource AppTextBox}"
+                             Text="{Binding Output, Mode=OneWay}"
+                             IsReadOnly="True"
+                             AcceptsReturn="True"
+                             TextWrapping="Wrap"
+                             VerticalScrollBarVisibility="Auto"
+                             FontFamily="Consolas"
+                             FontSize="12"
+                             MinHeight="220" />
+                </DockPanel>
+            </Border>
+
+            <Border Grid.Row="1" Style="{StaticResource Card}" Margin="0,12,0,0">
+                <TabControl Background="Transparent" BorderThickness="0">
+                    <TabItem Header="Services">
+                        <DockPanel Margin="0,8,0,0">
+                            <Button DockPanel.Dock="Top" Style="{StaticResource SecondaryButton}" Content="Load services" Command="{Binding LoadServicesCommand}" IsEnabled="{Binding CanInteract}" HorizontalAlignment="Left" Margin="0,0,0,8" />
+                            <DataGrid Style="{StaticResource AppDataGrid}" ItemsSource="{Binding Services}" MaxHeight="200">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Name" Width="*" Binding="{Binding Name}" />
+                                    <DataGridTextColumn Header="Display name" Width="2*" Binding="{Binding DisplayName}" />
+                                    <DataGridTextColumn Header="Status" Width="110" Binding="{Binding Status}" />
+                                    <DataGridTextColumn Header="Start" Width="110" Binding="{Binding StartMode}" />
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </DockPanel>
+                    </TabItem>
+                    <TabItem Header="Tasks">
+                        <DockPanel Margin="0,8,0,0">
+                            <Button DockPanel.Dock="Top" Style="{StaticResource SecondaryButton}" Content="Load tasks" Command="{Binding LoadTasksCommand}" IsEnabled="{Binding CanInteract}" HorizontalAlignment="Left" Margin="0,0,0,8" />
+                            <DataGrid Style="{StaticResource AppDataGrid}" ItemsSource="{Binding Tasks}" MaxHeight="200">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Task" Width="*" Binding="{Binding TaskPath}" />
+                                    <DataGridTextColumn Header="State" Width="110" Binding="{Binding State}" />
+                                    <DataGridTextColumn Header="Author" Width="200" Binding="{Binding Author}" />
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </DockPanel>
+                    </TabItem>
+                    <TabItem Header="Events">
+                        <DockPanel Margin="0,8,0,0">
+                            <Button DockPanel.Dock="Top" Style="{StaticResource SecondaryButton}" Content="Load recent errors" Command="{Binding LoadEventsCommand}" IsEnabled="{Binding CanInteract}" HorizontalAlignment="Left" Margin="0,0,0,8" />
+                            <DataGrid Style="{StaticResource AppDataGrid}" ItemsSource="{Binding Events}" MaxHeight="200">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Time" Width="150" Binding="{Binding TimeCreated}" />
+                                    <DataGridTextColumn Header="Log" Width="110" Binding="{Binding LogName}" />
+                                    <DataGridTextColumn Header="Source" Width="160" Binding="{Binding ProviderName}" />
+                                    <DataGridTextColumn Header="Message" Width="*" Binding="{Binding Message}" />
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </DockPanel>
+                    </TabItem>
+                    <TabItem Header="Drivers">
+                        <DockPanel Margin="0,8,0,0">
+                            <Button DockPanel.Dock="Top" Style="{StaticResource SecondaryButton}" Content="Load drivers" Command="{Binding LoadDriversCommand}" IsEnabled="{Binding CanInteract}" HorizontalAlignment="Left" Margin="0,0,0,8" />
+                            <DataGrid Style="{StaticResource AppDataGrid}" ItemsSource="{Binding Drivers}" MaxHeight="200">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Device" Width="*" Binding="{Binding Title}" />
+                                    <DataGridTextColumn Header="Version" Width="160" Binding="{Binding Status}" />
+                                    <DataGridTextColumn Header="Detail" Width="2*" Binding="{Binding Detail}" />
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </DockPanel>
+                    </TabItem>
+                    <TabItem Header="Network">
+                        <DockPanel Margin="0,8,0,0">
+                            <Button DockPanel.Dock="Top" Style="{StaticResource SecondaryButton}" Content="Load adapters" Command="{Binding LoadAdaptersCommand}" IsEnabled="{Binding CanInteract}" HorizontalAlignment="Left" Margin="0,0,0,8" />
+                            <DataGrid Style="{StaticResource AppDataGrid}" ItemsSource="{Binding Adapters}" MaxHeight="200">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Adapter" Width="*" Binding="{Binding Title}" />
+                                    <DataGridTextColumn Header="Status" Width="120" Binding="{Binding Status}" />
+                                    <DataGridTextColumn Header="Detail" Width="2*" Binding="{Binding Detail}" />
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </DockPanel>
+                    </TabItem>
+                </TabControl>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

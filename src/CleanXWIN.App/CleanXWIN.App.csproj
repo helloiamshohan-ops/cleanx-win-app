@@ -1,0 +1,54 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>CleanXWIN.App</RootNamespace>
+    <AssemblyName>CleanXWIN</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <PublishSingleFile>false</PublishSingleFile>
+    <SelfContained>false</SelfContained>
+    <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == ''">win-x64</RuntimeIdentifier>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+    <PackageReference Include="Serilog" />
+    <PackageReference Include="Serilog.Sinks.File" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\CleanXWIN.Core\CleanXWIN.Core.csproj" />
+    <ProjectReference Include="..\CleanXWIN.Data\CleanXWIN.Data.csproj" />
+    <ProjectReference Include="..\CleanXWIN.Domain\CleanXWIN.Domain.csproj" />
+    <ProjectReference Include="..\CleanXWIN.Engine\CleanXWIN.Engine.csproj" />
+    <ProjectReference Include="..\CleanXWIN.Shared\CleanXWIN.Shared.csproj" />
+    <ProjectReference Include="..\CleanXWIN.Windows\CleanXWIN.Windows.csproj" />
+    <ProjectReference Include="..\CleanXWIN.Modules.Automation\CleanXWIN.Modules.Automation.csproj" />
+    <ProjectReference Include="..\CleanXWIN.Modules.DeepCleaner\CleanXWIN.Modules.DeepCleaner.csproj" />
+    <ProjectReference Include="..\CleanXWIN.Modules.DiskAnalyzer\CleanXWIN.Modules.DiskAnalyzer.csproj" />
+    <ProjectReference Include="..\CleanXWIN.Modules.Optimizer\CleanXWIN.Modules.Optimizer.csproj" />
+    <ProjectReference Include="..\CleanXWIN.Modules.Privacy\CleanXWIN.Modules.Privacy.csproj" />
+    <ProjectReference Include="..\CleanXWIN.Modules.Recovery\CleanXWIN.Modules.Recovery.csproj" />
+    <ProjectReference Include="..\CleanXWIN.Modules.Registry\CleanXWIN.Modules.Registry.csproj" />
+    <ProjectReference Include="..\CleanXWIN.Modules.SmartCleaner\CleanXWIN.Modules.SmartCleaner.csproj" />
+    <ProjectReference Include="..\CleanXWIN.Modules.Startup\CleanXWIN.Modules.Startup.csproj" />
+    <ProjectReference Include="..\CleanXWIN.Modules.SystemTools\CleanXWIN.Modules.SystemTools.csproj" />
+    <ProjectReference Include="..\CleanXWIN.Modules.Uninstaller\CleanXWIN.Modules.Uninstaller.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\app.ico" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="..\..\LICENSE" Link="LICENSE.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="..\..\docs\USER_GUIDE.md" Link="USER_GUIDE.md" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>
