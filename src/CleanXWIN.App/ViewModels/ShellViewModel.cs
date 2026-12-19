@@ -20,7 +20,7 @@ public sealed class NavigationItem
 /// <summary>
 /// Application shell: owns the navigation rail, the current page, the status bar and toasts.
 /// </summary>
-public sealed class ShellViewModel : ObservableObject
+public sealed partial class ShellViewModel : ObservableObject
 {
     private readonly IReadOnlyList<PageViewModelBase> _pages;
     private readonly ISettingsService _settings;
