@@ -74,7 +74,7 @@ public sealed class ReportDocument
     public string Title { get; init; } = string.Empty;
     public string Kind { get; init; } = "Cleanup";
     public DateTime GeneratedUtc { get; init; } = DateTime.UtcNow;
-    public string Summary { get; init; } = string.Empty;
+    public string Summary { get; set; } = string.Empty;
     public List<ReportRow> Rows { get; } = new();
     public List<string> Notes { get; } = new();
 }

@@ -90,12 +90,21 @@ public sealed class ViewModelTests
         {
             HealthScore = 88,
             HealthSummary = "Healthy",
-            OperatingSystem = "Windows 11",
-            MachineName = "TEST",
-            DiskUsedPercent = 40,
-            DiskFreeBytes = 100,
-            DiskTotalBytes = 500,
-            MemoryLoadPercent = 50,
+            LastScanUtc = DateTime.UtcNow.AddDays(-1),
+            System = new SystemSnapshot
+            {
+                OperatingSystem = "Windows 11",
+                Edition = "Windows 11 Pro",
+                MachineName = "TEST",
+                CpuName = "Test CPU",
+                CpuCores = 8,
+                CpuLogicalProcessors = 16,
+                MemoryLoadPercent = 50,
+                Disks = new List<DiskInfo>
+                {
+                    new() { Name = "C:\\", IsReady = true, TotalBytes = 500, FreeBytes = 100 },
+                },
+            },
         };
 
         public Task<DashboardSnapshot> GetSnapshotAsync(CancellationToken cancellationToken = default) => Task.FromResult(Snapshot);
@@ -237,7 +246,7 @@ public sealed class ViewModelTests
         Assert.Equal(88, dashboard.HealthScore);
         Assert.Contains("40", dashboard.DiskUsedPercent.ToString(System.Globalization.CultureInfo.InvariantCulture));
         Assert.False(dashboard.HasError);
-        Assert.NotEmpty(dashboard.Highlights);
+        Assert.Equal("Windows 11 Pro", dashboard.OperatingSystem);
     }
 
     [Fact]

@@ -108,12 +108,12 @@ jobs:
           }
           Write-Host 'Safety invariants satisfied.'
 
-      - name: Verify no telemetry endpoints
+      - name: Verify no outbound network code
         shell: pwsh
         run: |
-          $patterns = @('telemetry','google-analytics','applicationinsights','segment.io','mixpanel')
+          $patterns = @('System.Net.Http.HttpClient','WebClient','System.Net.Sockets','google-analytics','applicationinsights','segment.io','mixpanel')
           foreach ($pattern in $patterns) {
             $hits = Get-ChildItem -Path src -Recurse -Include *.cs,*.xaml,*.json | Select-String -SimpleMatch $pattern
-            if ($hits) { throw "Potential telemetry reference '$pattern': $($hits.Path -join ', ')" }
+            if ($hits) { throw "Outbound network usage or analytics reference '$pattern': $($hits.Path -join ', ')" }
           }
-          Write-Host 'No telemetry references found.'
+          Write-Host 'No outbound network code found.'
