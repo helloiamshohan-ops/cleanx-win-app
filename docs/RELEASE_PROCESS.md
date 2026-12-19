@@ -101,3 +101,25 @@ notes state explicitly when a migration happened.
 * Default branch `main`.
 * Tags matching `v[0-9]+.[0-9]+.[0-9]+` trigger releases.
 * No secrets are required: the workflows use `GITHUB_TOKEN`.
+
+## Release assets and verification (1.0.1)
+
+Every release publishes exactly five files:
+
+| File | Purpose |
+| --- | --- |
+| `CleanXWIN-Setup-x64.exe` | Per-user Inno Setup installer |
+| `CleanXWIN-Portable-x64.zip` | Portable self-contained build |
+| `RELEASE-NOTES.md` | What changed, and the known limitations |
+| `BUILD-INFO.txt` | Version, tag, source commit, build date, configuration, signing status |
+| `SHA256SUMS.txt` | SHA-256 for each of the files above |
+
+The `Release` workflow builds from the tagged commit, runs the whole test suite before packaging,
+compiles the installer, produces the ZIP, writes the notes and build information, then hashes every
+file it is about to publish (`SHA256SUMS.txt` itself excluded). The `CI` workflow independently
+compiles the installer, installs it silently, checks the installed file version, launches the
+installed application, uninstalls it and extracts the portable package on every push and pull
+request, so a packaging regression fails before a tag is created.
+
+Asset hashes can be re-checked after publication: GitHub's release API exposes a `sha256` digest for
+each uploaded asset, which must equal the hash recorded in `SHA256SUMS.txt`.

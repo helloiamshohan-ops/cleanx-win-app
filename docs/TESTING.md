@@ -21,7 +21,7 @@ In CI each project runs separately and publishes TRX results as artifacts (`test
 | `CleanXWIN.UnitTests` | Path rules, glob matching, humanising, rule catalogue validation, dashboard aggregation, report building/export, settings, automation validation and exit codes, optimizer recommendations, startup analysis | 34 |
 | `CleanXWIN.SecurityTests` | Safety engine rejections, measurement-versus-execution authorisation, executor guarantees, reparse-point handling, permanent-delete refusal | 24 |
 | `CleanXWIN.IntegrationTests` | SQLite schema, settings/history/quarantine/job/audit persistence, full scan → quarantine → restore pipeline, tamper detection, purge planning | 13 |
-| `CleanXWIN.UITests` | Shell navigation and page activation, toast suppression, settings and reports view models, guarded error handling, static XAML binding validation, view loading | 21 |
+| `CleanXWIN.UITests` | Shell navigation and page activation, toast suppression, settings and reports view models, guarded error handling, static XAML binding validation, view loading, navigation sweep over all 16 pages | 23 |
 
 Theory methods expand into several cases, so the reported test count is higher than the method count.
 
@@ -86,11 +86,32 @@ Theory methods expand into several cases, so the reported test count is higher t
   runner, failing if the process exits during start-up or if the main window
   (`CleanX WIN - Ultimate Windows Maintenance`) never appears.
 
+## What the navigation and packaging checks prove
+
+* **Navigation sweep** (`NavigationSweepTests`): every one of the 16 page view models is built with
+  its real constructor dependencies, attached to its real view, laid out at 1440×960, and asserted to
+  render a non-empty tree. The shell window is then built on top of all 16 pages and every sidebar
+  entry is navigated to, with the current page asserted after each step.
+* **Installer smoke test** (CI job `installer-smoke`): the Inno Setup installer is compiled from the
+  working tree, installed silently into `%LocalAppData%\CleanXWIN-Installer-Test`, the installed
+  `CleanXWIN.exe` file version is checked against `Directory.Build.props`, the installed application is
+  launched and its main window verified, then it is uninstalled and the removal is asserted. The
+  portable ZIP is extracted in the same job and checked for `coreclr.dll` (self-contained) and the
+  licence/user-guide files.
+* **Start-up dwell check** (CI job `startup-smoke`): the application must still be running eight
+  seconds after its main window appeared, which catches deferred binding and dispatcher failures.
+* **Formatting gate** (CI job `policy`): no BOM, CRLF, tabs or trailing whitespace in `src/` and
+  `tests/`.
+
 ## What is not covered
 
 * Interactive UI automation (keyboard focus, DPI scaling, theming, visual rendering). View models are
-  tested head-less and views are only loaded and laid out in-process; the CI start-up job launches the
-  published application and checks that its main window appears, but it does not click through it.
+  tested head-less and views are only loaded and laid out in-process; the CI start-up and installer
+  jobs launch the published and installed application and check that the main window appears, but
+  neither clicks through a live operation.
+* Display scaling at 100/125/150/175/200 % — requires an interactive desktop whose DPI can be changed.
+* Desktop Windows 10 22H2 and Windows 11 runtime — CI runs on a Windows Server image; no desktop
+  Windows test machine or VM is attached to this project.
 * Real quarantine of user files outside the temp directory.
 * Real elevation flows (UAC prompt) and real Windows Update / Defender state transitions.
 * Real scheduled-task creation (the scheduler is exercised manually, not in CI).

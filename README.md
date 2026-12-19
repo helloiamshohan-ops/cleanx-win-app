@@ -62,6 +62,17 @@ Read [docs/SECURITY.md](docs/SECURITY.md) before you trust anyone's cleaner, inc
 
 ---
 
+## Download
+
+Latest release: **[CLEANX WIN 1.0.1 — Ultimate Edition](../../releases/latest)**
+
+| File | What it is |
+| --- | --- |
+| `CleanXWIN-Setup-x64.exe` | Per-user installer, no administrator prompt |
+| `CleanXWIN-Portable-x64.zip` | Portable self-contained build |
+| `SHA256SUMS.txt` | SHA-256 for every published file |
+| `RELEASE-NOTES.md` / `BUILD-INFO.txt` | What changed, and the exact commit and build configuration |
+
 ## Install
 
 **Installer (recommended, per-user, no admin prompt):**
@@ -141,9 +152,15 @@ Architecture, layering rules and data flow: [docs/ARCHITECTURE.md](docs/ARCHITEC
 | [RELEASE_PROCESS](docs/RELEASE_PROCESS.md) | Versioning, CI/CD, tagging, checksums |
 | [USER_GUIDE](docs/USER_GUIDE.md) | Walk-through for end users |
 | [DEPENDENCIES](docs/DEPENDENCIES.md) | Package versions, licences and the CI audit |
+| [CHANGELOG](CHANGELOG.md) | Every release and what changed in it |
+| [CONTRIBUTING](CONTRIBUTING.md) | Ground rules, build, test, pull-request checklist |
+| [SECURITY](SECURITY.md) | Vulnerability reporting and the security policy |
+| [FINAL AUDIT REPORT](docs/FINAL_AUDIT_REPORT.md) | 1.0.1 module-by-module audit and feature matrix |
+| [FINAL SECURITY REPORT](docs/FINAL_SECURITY_REPORT.md) | 1.0.1 security gates, dependencies, findings |
+| [FINAL RELEASE REPORT](docs/FINAL_RELEASE_REPORT.md) | 1.0.1 evidence: runs, assets, checksums, limitations |
 
-Release evidence, test results and known limitations for 1.0.0 are recorded in
-[DELIVERY_REPORT.md](DELIVERY_REPORT.md).
+Release evidence for 1.0.0 is recorded in [DELIVERY_REPORT.md](DELIVERY_REPORT.md); 1.0.1 is
+documented in the final release report above.
 
 ---
 
@@ -159,6 +176,19 @@ project, so:
   configuration.
 
 ---
+
+## What is verified, and what is not
+
+Verified by automated tests and the CI workflows on every push: full build, unit, security,
+integration and UI suites; static XAML binding validation; runtime view binding; a navigation sweep
+over all 16 pages and the shell window; start-up of the packaged executable on Windows; silent
+install, launch and uninstall of the installer; extraction and self-contained payload check of the
+portable ZIP.
+
+**Not verified:** interactive UI automation (clicks through live operations), display scaling at
+100–200 %, and desktop Windows 10 22H2 / Windows 11 runtime — CI runs on a Windows Server image and
+this project has no desktop test machines. Details in
+[docs/WINDOWS_COMPATIBILITY.md](docs/WINDOWS_COMPATIBILITY.md#validation-status-for-101).
 
 ## Limitations (stated up front)
 

@@ -14,6 +14,29 @@
 | Windows 10/11 on ARM64 | — | Not supported: release artifacts are `win-x64` only |
 | Windows 10/11 S mode | — | Not supported: signed-store policy blocks unsigned desktop apps |
 
+## Validation status for 1.0.1
+
+What CI actually executes, and what it therefore proves:
+
+| Check | Environment | Proves |
+| --- | --- | --- |
+| Full build, unit, security, integration and UI tests | `windows-latest` (Windows Server image) | The code compiles and behaves as tested on a modern Windows Server build with WPF available |
+| Start-up smoke test | `windows-latest` | The packaged `CleanXWIN.exe` starts, shows its main window and stays alive |
+| Installer smoke test | `windows-latest` | The installer installs, the installed application starts, the uninstaller removes the files |
+| Portable package check | `windows-latest` | The ZIP extracts and contains a self-contained runtime |
+
+What CI does **not** prove, because it cannot:
+
+| Check | Status | Note |
+| --- | --- | --- |
+| Desktop Windows 11 runtime | **Not verified for 1.0.1** | No Windows 11 test machine or VM is attached to this project |
+| Desktop Windows 10 22H2 runtime | **Not verified for 1.0.1** | Same reason; the runner image is not Windows 10 |
+| Display scaling 100–200 % | **Blocked** | Needs an interactive desktop whose DPI can be changed |
+| Interactive UI automation | **Not verified** | No controllable desktop session for UI Automation in the release environment |
+
+The support matrix above describes the intended targets. It is not a claim that this release was
+executed on each of those operating systems.
+
 ## Architecture
 
 * Release artifacts: **`win-x64`, self-contained**. No runtime prerequisite.

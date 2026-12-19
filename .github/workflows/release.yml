@@ -111,10 +111,43 @@ jobs:
           if (-not (Test-Path 'artifacts/CleanXWIN-Setup-x64.exe')) { throw 'Installer was not produced.' }
           Get-Item 'artifacts/CleanXWIN-Setup-x64.exe' | Select-Object Name, Length | Format-Table
 
+      - name: Generate release notes and build information
+        shell: pwsh
+        run: |
+          Copy-Item RELEASE-NOTES.md artifacts/RELEASE-NOTES.md -Force
+
+          $commit = (git rev-parse HEAD).Trim()
+          $shortCommit = $commit.Substring(0, 7)
+          $buildDate = (Get-Date).ToUniversalTime().ToString('yyyy-MM-dd HH:mm:ss')
+          $lines = @(
+            'CLEANX WIN - Ultimate Edition',
+            '=============================',
+            '',
+            "Version              : ${{ steps.version.outputs.version }}",
+            "Tag                  : ${{ steps.version.outputs.tag }}",
+            "Source commit        : $commit",
+            "Short commit         : $shortCommit",
+            "Build date (UTC)     : $buildDate",
+            "Build workflow       : $env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY/actions/runs/$env:GITHUB_RUN_ID",
+            "Runner image         : $env:ImageOS",
+            'Target framework     : net10.0-windows',
+            'Target architecture  : win-x64',
+            'Runtime              : self-contained (no .NET installation required)',
+            'Single file          : no (CleanXWIN.exe plus assemblies)',
+            'ReadyToRun           : no',
+            'Tests                : dotnet test CleanXWIN.slnx -c Release ran before packaging and must pass',
+            'Code signing         : none - unsigned build, no trusted certificate',
+            'Known limitations    : see RELEASE-NOTES.md and docs/WINDOWS_COMPATIBILITY.md',
+            ''
+          )
+          $lines | Set-Content -Path artifacts/BUILD-INFO.txt -Encoding utf8
+          Get-Content artifacts/BUILD-INFO.txt
+
       - name: Generate SHA-256 checksums
         shell: pwsh
         run: |
-          $files = Get-ChildItem artifacts -File | Where-Object { $_.Name -match '\.(exe|zip)$' }
+          # Every published file is covered, including the notes and build information.
+          $files = Get-ChildItem artifacts -File | Where-Object { $_.Name -ne 'SHA256SUMS.txt' } | Sort-Object Name
           $lines = foreach ($file in $files) {
             $hash = (Get-FileHash $file.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
             "$hash  $($file.Name)"
@@ -145,7 +178,18 @@ jobs:
             ### Assets
             - `CleanXWIN-Setup-x64.exe` - per-user Inno Setup installer (no administrator rights required)
             - `CleanXWIN-Portable-x64.zip` - portable build, extract and run `CleanXWIN.exe`
-            - `SHA256SUMS.txt` - SHA-256 checksums for every asset
+            - `RELEASE-NOTES.md` - what changed in this version
+            - `BUILD-INFO.txt` - version, commit, build configuration and signing status
+            - `SHA256SUMS.txt` - SHA-256 checksums for every file above
+
+            ### Verifying the download
+
+            ```powershell
+            Get-FileHash .\CleanXWIN-Setup-x64.exe -Algorithm SHA256
+            Get-Content .\SHA256SUMS.txt
+            ```
+
+            The hash printed for `CleanXWIN-Setup-x64.exe` must match the line in `SHA256SUMS.txt`.
 
             ### Signing status
             These binaries are **not code signed**. Windows SmartScreen may therefore show a
