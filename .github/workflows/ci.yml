@@ -405,35 +405,45 @@ jobs:
           if ($offenders) { throw "ProgressBar.Value binds two-way by default; declare Mode=OneWay: $($offenders -join ', ')" }
           Write-Host 'Progress bar value bindings are explicitly one-way.'
 
+      # Implemented in bash with `git ls-files` so it inspects exactly the tracked files and can be
+      # reproduced locally with the same commands.
       - name: Verify source formatting hygiene
-        shell: pwsh
+        shell: bash
         run: |
-          $problems = @()
-          $files = Get-ChildItem -Path src,tests -Recurse -Include *.cs,*.xaml
-          foreach ($file in $files) {
-            $bytes = [System.IO.File]::ReadAllBytes($file.FullName)
-            if ($bytes.Length -ge 3 -and $bytes[0] -eq 0xEF -and $bytes[1] -eq 0xBB -and $bytes[2] -eq 0xBF) {
-              $problems += "$($file.FullName): UTF-8 BOM"
-            }
+          set -euo pipefail
+          problems=0
+          checked=0
+          while IFS= read -r file; do
+            case "$file" in
+              *.cs|*.xaml) ;;
+              *) continue ;;
+            esac
+            checked=$((checked + 1))
 
-            $text = [System.Text.Encoding]::UTF8.GetString($bytes)
-            # .gitattributes pins eol=lf, so a CRLF file means an editor or tool rewrote it.
-            if ($text.Contains("`r`n")) { $problems += "$($file.FullName): CRLF line endings (expected LF)" }
+            if [ "$(head -c 3 "$file" | od -An -tx1 | tr -d ' \n')" = "efbbbf" ]; then
+              echo "::error file=$file::UTF-8 byte-order mark"
+              problems=$((problems + 1))
+            fi
+            if grep -qU $'\r' "$file"; then
+              echo "::error file=$file::CRLF line endings (the repository is pinned to LF)"
+              problems=$((problems + 1))
+            fi
+            if grep -qP '\t' "$file"; then
+              echo "::error file=$file::tab character (four spaces are used for indentation)"
+              problems=$((problems + 1))
+            fi
+            if grep -qP '[ ]+$' "$file"; then
+              echo "::error file=$file::trailing whitespace"
+              problems=$((problems + 1))
+            fi
+          done < <(git ls-files 'src/*' 'tests/*')
 
-            $lineNumber = 0
-            foreach ($rawLine in $text -split "`n") {
-              $lineNumber++
-              $line = $rawLine.TrimEnd("`r")
-              if ($line.Contains("`t")) { $problems += "$($file.FullName):$lineNumber: tab character" }
-              if ($line -match '[ ]+$') { $problems += "$($file.FullName):$lineNumber: trailing whitespace" }
-            }
-          }
-
-          if ($problems) {
-            $problems | Select-Object -First 20 | ForEach-Object { Write-Output "::error::$_" }
-            throw "$($problems.Count) formatting problem(s) found."
-          }
-          Write-Output "Formatting hygiene OK in $($files.Count) files."
+          echo "Checked $checked tracked source files."
+          if [ "$problems" -ne 0 ]; then
+            echo "$problems formatting problem(s) found."
+            exit 1
+          fi
+          echo "Formatting hygiene OK."
 
       - name: Verify no outbound network code
         shell: pwsh
