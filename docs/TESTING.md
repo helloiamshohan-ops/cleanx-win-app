@@ -21,7 +21,7 @@ In CI each project runs separately and publishes TRX results as artifacts (`test
 | `CleanXWIN.UnitTests` | Path rules, glob matching, humanising, rule catalogue validation, dashboard aggregation, report building/export, settings, automation validation and exit codes, optimizer recommendations, startup analysis | 34 |
 | `CleanXWIN.SecurityTests` | Safety engine rejections, measurement-versus-execution authorisation, executor guarantees, reparse-point handling, permanent-delete refusal | 24 |
 | `CleanXWIN.IntegrationTests` | SQLite schema, settings/history/quarantine/job/audit persistence, full scan → quarantine → restore pipeline, tamper detection, purge planning | 13 |
-| `CleanXWIN.UITests` | Shell navigation and page activation, toast suppression, settings and reports view models, guarded error handling | 13 |
+| `CleanXWIN.UITests` | Shell navigation and page activation, toast suppression, settings and reports view models, guarded error handling, static XAML binding validation, view loading | 21 |
 
 Theory methods expand into several cases, so the reported test count is higher than the method count.
 
@@ -65,10 +65,32 @@ Theory methods expand into several cases, so the reported test count is higher t
 * Purge planning lists only expired items.
 * The audit trail records quarantine and restore entries.
 
+## What the UI tests prove
+
+* Shell navigation activates every page and each page view model is created through the same
+  composition root used at runtime.
+* Toasts stay silent when notifications are disabled, and guarded commands surface errors instead of
+  crashing the process.
+* **No page binds two-way to a read-only property.** WPF binds several properties two-way by
+  default (`TextBox.Text`, `ToggleButton.IsChecked`, `Selector.SelectedItem`,
+  `RangeBase.Value`). A two-way binding to a get-only property throws
+  `InvalidOperationException` while the window loads — the start-up crash from issue #4. The static
+  validator (`XamlBindingValidationTests`) parses every XAML file, resolves each binding against the
+  real view-model type and reads the real dependency-property metadata, so the rule follows WPF
+  itself instead of a hand-maintained list. It also requires every `ProgressBar.Value` binding to
+  declare `Mode=OneWay`.
+* The dashboard and Smart Cleaner views load for real (`ViewBindingRuntimeTests`): the view is
+  constructed on an STA thread with the application resources, a real view model is attached (which
+  activates every binding) and the resulting progress bar bindings are asserted to be one-way.
+* The CI `startup-smoke` job publishes the self-contained application and starts it on a Windows
+  runner, failing if the process exits during start-up or if the main window
+  (`CleanX WIN - Ultimate Windows Maintenance`) never appears.
+
 ## What is not covered
 
-* Real UI rendering (WPF windows, keyboard focus, DPI scaling, theming) — no UI automation is used;
-  view models are tested head-less instead.
+* Interactive UI automation (keyboard focus, DPI scaling, theming, visual rendering). View models are
+  tested head-less and views are only loaded and laid out in-process; the CI start-up job launches the
+  published application and checks that its main window appears, but it does not click through it.
 * Real quarantine of user files outside the temp directory.
 * Real elevation flows (UAC prompt) and real Windows Update / Defender state transitions.
 * Real scheduled-task creation (the scheduler is exercised manually, not in CI).

@@ -29,4 +29,12 @@
     <ProjectReference Include="..\..\src\CleanXWIN.Modules.SystemTools\CleanXWIN.Modules.SystemTools.csproj" />
     <ProjectReference Include="..\..\src\CleanXWIN.Modules.DiskAnalyzer\CleanXWIN.Modules.DiskAnalyzer.csproj" />
   </ItemGroup>
+
+  <ItemGroup>
+    <!-- XAML sources are copied next to the test assembly so the binding validator can inspect
+         the real markup (compiled views are BAML and cannot be read back as text). -->
+    <None Include="..\..\src\CleanXWIN.App\App.xaml" Link="XamlSources\App.xaml" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\src\CleanXWIN.App\Views\*.xaml" Link="XamlSources\Views\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\src\CleanXWIN.App\Theme\*.xaml" Link="XamlSources\Theme\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>
