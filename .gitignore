@@ -1,0 +1,49 @@
+# Build output
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+artifacts/
+publish/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Test / coverage
+TestResults/
+coverage*.xml
+coverage*.json
+*.trx
+*.coverage
+*.coveragexml
+
+# Rider / VS / VS Code
+.idea/
+.vs/
+.vscode/
+*.DotSettings.user
+
+# NuGet
+*.nupkg
+*.snupkg
+packages/
+project.lock.json
+project.assets.json
+
+# OS junk
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Local application data / runtime output
+*.db
+*.db-shm
+*.db-wal
+logs/
+*.log
+quarantine/
+
+# Installer output
+installer/Output/
+*.iss.tmp

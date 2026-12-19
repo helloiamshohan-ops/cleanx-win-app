@@ -1,0 +1,147 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing tag to publish (for example v1.0.0)'
+        required: true
+
+permissions:
+  contents: write
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  release:
+    name: Build installer and portable package
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+          dotnet-quality: 'ga'
+
+      - name: Resolve version
+        id: version
+        shell: pwsh
+        run: |
+          if ('${{ github.event_name }}' -eq 'workflow_dispatch') {
+            $tag = '${{ github.event.inputs.tag }}'
+          } else {
+            $tag = '${{ github.ref_name }}'
+          }
+          if ($tag -notmatch '^v\d+\.\d+\.\d+$') { throw "Tag '$tag' is not SemVer vX.Y.Z." }
+          "tag=$tag" >> $env:GITHUB_OUTPUT
+          "version=$($tag.TrimStart('v'))" >> $env:GITHUB_OUTPUT
+
+      - name: Restore
+        run: dotnet restore CleanXWIN.slnx
+
+      - name: Build and test before packaging
+        run: dotnet test CleanXWIN.slnx -c Release --logger "console;verbosity=normal"
+
+      - name: Publish self-contained win-x64
+        run: >
+          dotnet publish src/CleanXWIN.App/CleanXWIN.App.csproj
+          -c Release -r win-x64 --self-contained true
+          -p:PublishReadyToRun=false -p:DebugType=embedded
+          -p:Version=${{ steps.version.outputs.version }}
+          -o publish/CleanXWIN
+
+      - name: Build portable ZIP
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path artifacts | Out-Null
+          Copy-Item docs/USER_GUIDE.md publish/CleanXWIN/USER_GUIDE.md
+          Compress-Archive -Path publish/CleanXWIN/* -DestinationPath 'artifacts/CleanXWIN-Portable-x64.zip' -CompressionLevel Optimal -Force
+
+      - name: Locate Inno Setup compiler
+        id: iscc
+        shell: pwsh
+        run: |
+          $candidates = @(
+            "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe",
+            "$env:ProgramFiles\Inno Setup 6\ISCC.exe"
+          )
+          $iscc = $candidates | Where-Object { Test-Path $_ } | Select-Object -First 1
+          if (-not $iscc) {
+            choco install innosetup --no-progress -y
+            $iscc = $candidates | Where-Object { Test-Path $_ } | Select-Object -First 1
+          }
+          if (-not $iscc) { throw 'ISCC.exe not found even after installing Inno Setup.' }
+          "path=$iscc" >> $env:GITHUB_OUTPUT
+
+      - name: Compile installer
+        shell: pwsh
+        run: |
+          & '${{ steps.iscc.outputs.path }}' "/DMyAppVersion=${{ steps.version.outputs.version }}" "/DSourceDir=$PWD\publish\CleanXWIN" "/DOutputDir=$PWD\artifacts" installer/CleanXWIN.iss
+          if ($LASTEXITCODE -ne 0) { throw "ISCC failed with exit code $LASTEXITCODE" }
+          if (-not (Test-Path 'artifacts/CleanXWIN-Setup-x64.exe')) { throw 'Installer was not produced.' }
+
+      - name: Generate SHA-256 checksums
+        shell: pwsh
+        run: |
+          $files = Get-ChildItem artifacts -File | Where-Object { $_.Name -match '\.(exe|zip)$' }
+          $lines = foreach ($file in $files) {
+            $hash = (Get-FileHash $file.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+            "$hash  $($file.Name)"
+          }
+          $lines | Set-Content -Path artifacts/SHA256SUMS.txt -Encoding ascii
+          Get-Content artifacts/SHA256SUMS.txt
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-assets
+          path: artifacts/*
+          if-no-files-found: error
+
+      - name: Publish GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.version.outputs.tag }}
+          name: CLEANX WIN ${{ steps.version.outputs.version }} - Ultimate Edition
+          draft: false
+          prerelease: false
+          generate_release_notes: true
+          body: |
+            ## CLEANX WIN ${{ steps.version.outputs.version }} - Ultimate Edition
+
+            Self-contained Windows x64 maintenance suite built from `${{ github.sha }}`.
+
+            ### Assets
+            - `CleanXWIN-Setup-x64.exe` - per-user Inno Setup installer (no administrator rights required)
+            - `CleanXWIN-Portable-x64.zip` - portable build, extract and run `CleanXWIN.exe`
+            - `SHA256SUMS.txt` - SHA-256 checksums for every asset
+
+            ### Signing status
+            These binaries are **not code signed**. Windows SmartScreen may therefore show a
+            "Windows protected your PC" warning. CleanX WIN does not attempt to bypass SmartScreen
+            or any antivirus product. Verify the SHA-256 checksum before running the files.
+
+            ### Requirements
+            Windows 10 22H2 or newer (x64). No .NET runtime installation is required.
+          files: artifacts/*
+          fail_on_unmatched_files: true
+
+      - name: Record checksums in the job summary
+        shell: pwsh
+        run: |
+          "### SHA-256 checksums" >> $env:GITHUB_STEP_SUMMARY
+          "" >> $env:GITHUB_STEP_SUMMARY
+          "``````" >> $env:GITHUB_STEP_SUMMARY
+          Get-Content artifacts/SHA256SUMS.txt | ForEach-Object { $_ >> $env:GITHUB_STEP_SUMMARY }
+          "``````" >> $env:GITHUB_STEP_SUMMARY

@@ -1,0 +1,65 @@
+<UserControl x:Class="CleanXWIN.App.Views.StartupView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="1.6*" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0" Style="{StaticResource Card}">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0">
+                    <TextBlock Text="STARTUP INVENTORY" Style="{StaticResource SectionHeader}" />
+                    <TextBlock Text="{Binding Summary}" Style="{StaticResource MutedText}" Foreground="{StaticResource TextPrimaryBrush}" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Style="{StaticResource SecondaryButton}" Content="Refresh" Command="{Binding RefreshCommand}" IsEnabled="{Binding CanInteract}" Margin="0,0,8,0" />
+                    <Button Style="{StaticResource SecondaryButton}" Content="Enable" Command="{Binding EnableCommand}" IsEnabled="{Binding CanInteract}" Margin="0,0,8,0" />
+                    <Button Style="{StaticResource PrimaryButton}" Content="Disable" Command="{Binding DisableCommand}" IsEnabled="{Binding CanInteract}" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <Border Grid.Row="1" Style="{StaticResource Card}" Margin="0,12,0,0">
+            <DataGrid Style="{StaticResource AppDataGrid}"
+                      ItemsSource="{Binding Entries}"
+                      SelectedItem="{Binding SelectedEntry, Mode=TwoWay}">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Name" Width="*" Binding="{Binding Name}" />
+                    <DataGridTextColumn Header="Source" Width="180" Binding="{Binding Source}" />
+                    <DataGridTextColumn Header="State" Width="90" Binding="{Binding IsEnabled}" />
+                    <DataGridTextColumn Header="Command" Width="2*" Binding="{Binding Command}" />
+                    <DataGridTextColumn Header="Review" Width="*" Binding="{Binding ReviewReason}" />
+                </DataGrid.Columns>
+            </DataGrid>
+        </Border>
+
+        <Border Grid.Row="2" Style="{StaticResource Card}" Margin="0,12,0,0">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Top" Text="ADVICE" Style="{StaticResource SectionHeader}" />
+                <ScrollViewer Style="{StaticResource PageRoot}">
+                    <ItemsControl ItemsSource="{Binding Insights}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="260" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="{Binding Title}" FontWeight="SemiBold" FontSize="12" TextWrapping="Wrap" />
+                                    <TextBlock Grid.Column="1" Text="{Binding Detail}" Style="{StaticResource MutedText}" />
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </DockPanel>
+        </Border>
+    </Grid>
+</UserControl>

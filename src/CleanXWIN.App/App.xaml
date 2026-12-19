@@ -1,0 +1,78 @@
+<Application x:Class="CleanXWIN.App.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:CleanXWIN.App.ViewModels"
+             xmlns:views="clr-namespace:CleanXWIN.App.Views"
+             xmlns:conv="clr-namespace:CleanXWIN.App.Converters">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Theme/Colors.xaml" />
+                <ResourceDictionary Source="Theme/Styles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+
+            <!-- Converters -->
+            <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+            <conv:InverseBoolToVisibilityConverter x:Key="InverseBoolToVisibility" />
+            <conv:BytesToTextConverter x:Key="BytesToText" />
+            <conv:RelativeTimeConverter x:Key="RelativeTime" />
+            <conv:SafetyLevelToBrushConverter x:Key="SafetyLevelToBrush" />
+            <conv:SafetyLevelToTextConverter x:Key="SafetyLevelToText" />
+            <conv:SeverityToBrushConverter x:Key="SeverityToBrush" />
+            <conv:NullToVisibilityConverter x:Key="NullToVisibility" />
+            <conv:EmptyStringToVisibilityConverter x:Key="EmptyStringToVisibility" />
+            <conv:StatusToBrushConverter x:Key="StatusToBrush" />
+            <conv:PercentToTextConverter x:Key="PercentToText" />
+
+            <!-- Page view mapping. Every page view model has exactly one view. -->
+            <DataTemplate DataType="{x:Type vm:DashboardViewModel}">
+                <views:DashboardView />
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:SmartScanViewModel}">
+                <views:SmartScanView />
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:SmartCleanerViewModel}">
+                <views:SmartCleanerView />
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:DeepCleanerViewModel}">
+                <views:DeepCleanerView />
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:RegistryViewModel}">
+                <views:RegistryView />
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:PrivacyViewModel}">
+                <views:PrivacyView />
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:UninstallerViewModel}">
+                <views:UninstallerView />
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:StartupViewModel}">
+                <views:StartupView />
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:DiskAnalyzerViewModel}">
+                <views:DiskAnalyzerView />
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:OptimizerViewModel}">
+                <views:OptimizerView />
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:SystemToolsViewModel}">
+                <views:SystemToolsView />
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:AutomationViewModel}">
+                <views:AutomationView />
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:RecoveryViewModel}">
+                <views:RecoveryView />
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:ReportsViewModel}">
+                <views:ReportsView />
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:SettingsViewModel}">
+                <views:SettingsView />
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:AboutViewModel}">
+                <views:AboutView />
+            </DataTemplate>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

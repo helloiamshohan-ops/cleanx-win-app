@@ -1,0 +1,65 @@
+<UserControl x:Class="CleanXWIN.App.Views.AboutView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer Style="{StaticResource PageRoot}">
+        <StackPanel Margin="0,0,12,0">
+            <Border Style="{StaticResource Card}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Border Grid.Column="0" Width="72" Height="72" CornerRadius="18" Background="{StaticResource AccentGradient}">
+                        <TextBlock Text="&#xE945;" FontFamily="{StaticResource IconFontFamily}" FontSize="34" Foreground="#04121A"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <StackPanel Grid.Column="1" Margin="20,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding ProductName}" FontSize="22" FontWeight="SemiBold" />
+                        <TextBlock Text="{Binding Version, StringFormat=Version {0}}" Style="{StaticResource MutedText}" Margin="0,4,0,0" />
+                        <TextBlock Text="{Binding RepositoryUrl}" Style="{StaticResource MutedText}" FontFamily="Consolas" Margin="0,4,0,0" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <Border Style="{StaticResource Card}" Margin="0,12,0,0">
+                <StackPanel>
+                    <TextBlock Text="SIGNED BINARY STATUS" Style="{StaticResource SectionHeader}" />
+                    <TextBlock Text="{Binding SigningDisclosure}" Style="{StaticResource MutedText}" TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}" Margin="0,12,0,0">
+                <StackPanel>
+                    <TextBlock Text="SAFETY POSTURE" Style="{StaticResource SectionHeader}" />
+                    <TextBlock Text="{Binding SafetyPosture}" Style="{StaticResource MutedText}" TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+
+            <Grid Margin="0,12,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <Border Grid.Column="0" Style="{StaticResource Card}" Margin="0,0,12,0">
+                    <StackPanel>
+                        <TextBlock Text="BUILD INFORMATION" Style="{StaticResource SectionHeader}" />
+                        <TextBlock Text="{Binding BuildInfo}" Style="{StaticResource MonoText}" />
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="1" Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="LICENCE" Style="{StaticResource SectionHeader}" />
+                        <TextBlock Text="{Binding Licence}" Style="{StaticResource MutedText}" TextWrapping="Wrap" />
+                        <Border Style="{StaticResource Divider}" />
+                        <TextBlock Text="THIRD-PARTY COMPONENTS" Style="{StaticResource SectionHeader}" />
+                        <TextBlock Style="{StaticResource MutedText}"
+                                   TextWrapping="Wrap"
+                                   Text=".NET 10 (MIT) - CommunityToolkit.Mvvm (MIT) - Microsoft.Extensions.* (MIT) - Microsoft.Data.Sqlite (MIT) - SQLite (public domain) - Serilog (Apache-2.0). Inno Setup is used at build time only (Inno Setup licence)." />
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

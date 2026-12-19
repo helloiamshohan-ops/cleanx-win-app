@@ -1,0 +1,29 @@
+<Solution>
+  <!-- CLEANX WIN - Ultimate Edition. Generated structure; open with the .NET 10 SDK or Visual Studio 2026. -->
+  <Folder Name="/src/">
+    <Project Path="src/CleanXWIN.App/CleanXWIN.App.csproj" />
+    <Project Path="src/CleanXWIN.Core/CleanXWIN.Core.csproj" />
+    <Project Path="src/CleanXWIN.Data/CleanXWIN.Data.csproj" />
+    <Project Path="src/CleanXWIN.Domain/CleanXWIN.Domain.csproj" />
+    <Project Path="src/CleanXWIN.Engine/CleanXWIN.Engine.csproj" />
+    <Project Path="src/CleanXWIN.Modules.Automation/CleanXWIN.Modules.Automation.csproj" />
+    <Project Path="src/CleanXWIN.Modules.DeepCleaner/CleanXWIN.Modules.DeepCleaner.csproj" />
+    <Project Path="src/CleanXWIN.Modules.DiskAnalyzer/CleanXWIN.Modules.DiskAnalyzer.csproj" />
+    <Project Path="src/CleanXWIN.Modules.Optimizer/CleanXWIN.Modules.Optimizer.csproj" />
+    <Project Path="src/CleanXWIN.Modules.Privacy/CleanXWIN.Modules.Privacy.csproj" />
+    <Project Path="src/CleanXWIN.Modules.Recovery/CleanXWIN.Modules.Recovery.csproj" />
+    <Project Path="src/CleanXWIN.Modules.Registry/CleanXWIN.Modules.Registry.csproj" />
+    <Project Path="src/CleanXWIN.Modules.SmartCleaner/CleanXWIN.Modules.SmartCleaner.csproj" />
+    <Project Path="src/CleanXWIN.Modules.Startup/CleanXWIN.Modules.Startup.csproj" />
+    <Project Path="src/CleanXWIN.Modules.SystemTools/CleanXWIN.Modules.SystemTools.csproj" />
+    <Project Path="src/CleanXWIN.Modules.Uninstaller/CleanXWIN.Modules.Uninstaller.csproj" />
+    <Project Path="src/CleanXWIN.Shared/CleanXWIN.Shared.csproj" />
+    <Project Path="src/CleanXWIN.Windows/CleanXWIN.Windows.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/CleanXWIN.IntegrationTests/CleanXWIN.IntegrationTests.csproj" />
+    <Project Path="tests/CleanXWIN.SecurityTests/CleanXWIN.SecurityTests.csproj" />
+    <Project Path="tests/CleanXWIN.UITests/CleanXWIN.UITests.csproj" />
+    <Project Path="tests/CleanXWIN.UnitTests/CleanXWIN.UnitTests.csproj" />
+  </Folder>
+</Solution>

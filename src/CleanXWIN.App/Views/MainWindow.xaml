@@ -1,0 +1,149 @@
+<Window x:Class="CleanXWIN.App.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="CleanX WIN - Ultimate Windows Maintenance"
+        Height="820"
+        Width="1320"
+        MinHeight="680"
+        MinWidth="1080"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource BackgroundBrush}"
+        UseLayoutRounding="True"
+        TextOptions.TextFormattingMode="Ideal">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="240" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- ===================== Navigation rail ===================== -->
+        <Border Grid.Column="0"
+                Background="{StaticResource SidebarBrush}"
+                BorderBrush="{StaticResource BorderBrush}"
+                BorderThickness="0,0,1,0">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="20,22,20,18">
+                    <Border Width="38" Height="38" CornerRadius="11" Background="{StaticResource AccentGradient}">
+                        <TextBlock Text="&#xE945;"
+                                   FontFamily="{StaticResource IconFontFamily}"
+                                   FontSize="18"
+                                   Foreground="#04121A"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center" />
+                    </Border>
+                    <StackPanel Margin="11,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="CleanX WIN" FontSize="15" FontWeight="SemiBold" />
+                        <TextBlock Text="ULTIMATE" FontSize="10" Foreground="{StaticResource TextSecondaryBrush}" />
+                    </StackPanel>
+                </StackPanel>
+
+                <ListBox Grid.Row="1"
+                         ItemsSource="{Binding NavigationItems}"
+                         SelectedItem="{Binding Selected, Mode=TwoWay}"
+                         ItemContainerStyle="{StaticResource NavItemStyle}"
+                         Background="Transparent"
+                         BorderThickness="0"
+                         Margin="10,0"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                         ScrollViewer.VerticalScrollBarVisibility="Auto">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{Binding Glyph}"
+                                           FontFamily="{StaticResource IconFontFamily}"
+                                           FontSize="15"
+                                           Foreground="{StaticResource TextSecondaryBrush}"
+                                           Width="22"
+                                           VerticalAlignment="Center" />
+                                <TextBlock Text="{Binding Title}" Margin="6,0,0,0" VerticalAlignment="Center" FontSize="13" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+
+                <StackPanel Grid.Row="2" Margin="20,10,20,16">
+                    <Border Style="{StaticResource Badge}" HorizontalAlignment="Left" Margin="0,0,0,8">
+                        <TextBlock Text="{Binding ElevationText}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" />
+                    </Border>
+                    <TextBlock Text="{Binding Version, StringFormat=Version {0}}"
+                               FontSize="11"
+                               Foreground="{StaticResource TextSecondaryBrush}" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- ===================== Content area ===================== -->
+        <Grid Grid.Column="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <Grid Grid.Row="0" Margin="28,22,28,0">
+                <StackPanel>
+                    <TextBlock Text="{Binding CurrentTitle}" Style="{StaticResource PageTitle}" />
+                    <TextBlock Text="{Binding CurrentSubtitle}" Style="{StaticResource PageSubtitle}" />
+                </StackPanel>
+                <Button HorizontalAlignment="Right"
+                        VerticalAlignment="Top"
+                        Style="{StaticResource SecondaryButton}"
+                        Content="Refresh"
+                        Command="{Binding RefreshCommand}" />
+            </Grid>
+
+            <ContentControl Grid.Row="1" Content="{Binding CurrentPage}" Margin="28,18,28,10" />
+
+            <ItemsControl Grid.Row="1"
+                          ItemsSource="{Binding Toasts}"
+                          HorizontalAlignment="Right"
+                          VerticalAlignment="Top"
+                          Margin="0,6,20,0"
+                          Panel.ZIndex="20"
+                          IsHitTestVisible="False">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Background="{StaticResource CardAltBrush}"
+                                BorderBrush="{StaticResource BorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="10"
+                                Padding="14,10"
+                                Margin="0,0,0,8"
+                                Width="330">
+                            <StackPanel>
+                                <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="12" />
+                                <TextBlock Text="{Binding Message}"
+                                           Style="{StaticResource MutedText}"
+                                           Margin="0,4,0,0"
+                                           FontSize="11" />
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <Border Grid.Row="2"
+                    Background="{StaticResource SidebarBrush}"
+                    BorderBrush="{StaticResource BorderBrush}"
+                    BorderThickness="0,1,0,0"
+                    Padding="28,7">
+                <Grid>
+                    <TextBlock Text="{Binding StatusText}"
+                               FontSize="11"
+                               Foreground="{StaticResource TextSecondaryBrush}"
+                               TextTrimming="CharacterEllipsis" />
+                    <TextBlock HorizontalAlignment="Right"
+                               FontSize="11"
+                               Foreground="{StaticResource TextSecondaryBrush}"
+                               Text="Unsigned build - verify the SHA-256 checksum before running" />
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>

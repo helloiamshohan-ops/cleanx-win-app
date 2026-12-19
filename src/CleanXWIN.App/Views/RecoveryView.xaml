@@ -1,0 +1,93 @@
+<UserControl x:Class="CleanXWIN.App.Views.RecoveryView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0" Style="{StaticResource Card}">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0">
+                    <TextBlock Text="QUARANTINE STORE" Style="{StaticResource SectionHeader}" />
+                    <TextBlock Text="{Binding Summary}" Style="{StaticResource MutedText}" Foreground="{StaticResource TextPrimaryBrush}" TextWrapping="Wrap" />
+                    <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                        <Border Style="{StaticResource Badge}" Margin="0,0,8,0">
+                            <TextBlock Text="{Binding TotalItems, StringFormat={}{0} item(s)}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" />
+                        </Border>
+                        <Border Style="{StaticResource Badge}" Margin="0,0,8,0">
+                            <TextBlock Text="{Binding RetentionDays, StringFormat=retention {0} day(s)}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" />
+                        </Border>
+                        <Border Style="{StaticResource Badge}">
+                            <TextBlock Text="{Binding ExpiredItems, StringFormat={}{0} expired}" FontSize="11" Foreground="{StaticResource WarningBrush}" />
+                        </Border>
+                    </StackPanel>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Style="{StaticResource SecondaryButton}" Content="Refresh" Command="{Binding RefreshCommand}" IsEnabled="{Binding CanInteract}" Margin="0,0,8,0" />
+                    <Button Style="{StaticResource PrimaryButton}" Content="Restore selected" Command="{Binding RestoreCommand}" IsEnabled="{Binding CanInteract}" Margin="0,0,8,0" />
+                    <Button Style="{StaticResource DangerButton}" Content="Delete expired" Command="{Binding PurgeExpiredCommand}" IsEnabled="{Binding CanInteract}" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="1" Margin="0,12,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0" Style="{StaticResource Card}" Margin="0,0,12,0">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Top" Text="SESSIONS" Style="{StaticResource SectionHeader}" />
+                    <ListBox ItemsSource="{Binding Sessions}" Background="Transparent" BorderThickness="0">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Border Style="{StaticResource CardAlt}" Margin="0,0,0,8">
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding SessionId}" Style="{StaticResource MonoText}" FontSize="11" />
+                                        <TextBlock Text="{Binding CreatedUtc, StringFormat=Created {0}}" Style="{StaticResource MetricCaption}" />
+                                        <TextBlock Text="{Binding TotalBytes, Converter={StaticResource BytesToText}}" FontSize="13" FontWeight="SemiBold" Margin="0,4,0,0" />
+                                        <TextBlock Text="{Binding RestorableCount, StringFormat={}{0} restorable}" Style="{StaticResource MetricCaption}" />
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </DockPanel>
+            </Border>
+
+            <Border Grid.Column="1" Style="{StaticResource Card}">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Top" Text="QUARANTINED ITEMS" Style="{StaticResource SectionHeader}" />
+                    <DataGrid Style="{StaticResource AppDataGrid}"
+                              ItemsSource="{Binding Items}"
+                              SelectedItem="{Binding SelectedItem, Mode=TwoWay}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Original path" Width="*" Binding="{Binding OriginalPath}" />
+                            <DataGridTextColumn Header="Size" Width="90" Binding="{Binding SizeBytes, Converter={StaticResource BytesToText}}" />
+                            <DataGridTextColumn Header="State" Width="100" Binding="{Binding State}" />
+                            <DataGridTextColumn Header="Quarantined" Width="130" Binding="{Binding QuarantinedUtc, Converter={StaticResource RelativeTime}}" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </Border>
+        </Grid>
+
+        <Border Grid.Row="2" Style="{StaticResource CardAlt}" Margin="0,12,0,0">
+            <StackPanel>
+                <TextBlock Text="RECOVERY POLICY" Style="{StaticResource SectionHeader}" />
+                <TextBlock Text="{Binding PolicyText}" Style="{StaticResource MutedText}" TextWrapping="Wrap" />
+                <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                    <Button Style="{StaticResource SecondaryButton}" Content="Refresh inventory" Command="{Binding BackupDatabaseCommand}" IsEnabled="{Binding CanInteract}" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>

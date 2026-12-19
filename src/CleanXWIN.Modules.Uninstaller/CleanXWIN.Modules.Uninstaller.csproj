@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>CleanXWIN.Modules.Uninstaller</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\CleanXWIN.Core\CleanXWIN.Core.csproj" />
+    <ProjectReference Include="..\CleanXWIN.Domain\CleanXWIN.Domain.csproj" />
+    <ProjectReference Include="..\CleanXWIN.Engine\CleanXWIN.Engine.csproj" />
+    <ProjectReference Include="..\CleanXWIN.Shared\CleanXWIN.Shared.csproj" />
+  </ItemGroup>
+</Project>
