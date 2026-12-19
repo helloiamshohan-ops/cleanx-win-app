@@ -27,7 +27,6 @@ using CleanXWIN.Modules.SystemTools;
 using CleanXWIN.Modules.Uninstaller;
 using CleanXWIN.Windows;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Logging;
 using Serilog;
 
 /// <summary>
@@ -158,13 +157,6 @@ public static class CompositionRoot
         }
 
         return configuration.CreateLogger();
-    }
-
-    /// <summary>Adds logging to a service collection for the given Serilog logger.</summary>
-    public static IServiceCollection AddAppLogging(this IServiceCollection services, Serilog.ILogger logger)
-    {
-        services.AddLogging(builder => builder.ClearProviders().AddSerilog(logger, dispose: false));
-        return services;
     }
 
     private static void AddPage<TViewModel>(IServiceCollection services)

@@ -99,10 +99,10 @@ public partial class App : Application
             var runner = _services.GetRequiredService<AutomationJobRunner>();
             using var cancellation = new CancellationTokenSource(TimeSpan.FromMinutes(30));
 
-            var report = await runner.RunAsync(jobId, cancellation.Token).ConfigureAwait(false);
-            await File.WriteAllTextAsync(logFile, report, CancellationToken.None).ConfigureAwait(false);
+            var result = await runner.RunAsync(jobId, cancellation.Token).ConfigureAwait(false);
+            await File.WriteAllTextAsync(logFile, result.Report, CancellationToken.None).ConfigureAwait(false);
 
-            return 0;
+            return result.ExitCode;
         }
         catch (Exception ex)
         {

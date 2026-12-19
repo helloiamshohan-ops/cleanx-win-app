@@ -228,7 +228,7 @@ public sealed class SmartScanner : IScanner
                 Rule = rule,
                 AllowedRoots = roots,
                 WhitelistedPaths = _settings.Current.WhitelistedPaths,
-                IsAutomatedRun = false,
+                IsAutomatedRun = request.IsAutomated,
                 UserAuthorized = false,
                 IsReadOnlyMeasurement = true,
                 NowUtc = _clock.UtcNow,

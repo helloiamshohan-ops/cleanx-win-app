@@ -76,6 +76,12 @@ public sealed class ScanRequest
 
     /// <summary>Include the privacy-maintenance categories in this run.</summary>
     public bool IncludePrivacyCategories { get; init; }
+
+    /// <summary>
+    /// True when the scan belongs to an unattended automation job. Rules that require an
+    /// interactive confirmation are then skipped by the safety engine.
+    /// </summary>
+    public bool IsAutomated { get; init; }
     public long MinLargeFileBytes { get; init; } = 100L * 1024 * 1024;
     public int MaxItemsPerCategory { get; init; } = 5000;
 }

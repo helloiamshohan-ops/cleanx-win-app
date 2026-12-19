@@ -299,7 +299,8 @@ public sealed class AutomationViewModel : PageViewModelBase
 
         await RunGuardedAsync(async () =>
         {
-            var report = await _runner.RunAsync(SelectedJob.Id).ConfigureAwait(true);
+            var outcome = await _runner.RunAsync(SelectedJob.Id).ConfigureAwait(true);
+            var report = outcome.Report;
             History = report;
             Summary = "Job executed. See the history panel for details.";
             await LoadAsync(CancellationToken.None).ConfigureAwait(true);

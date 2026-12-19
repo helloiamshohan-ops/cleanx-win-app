@@ -154,6 +154,19 @@ public sealed class AutomationValidationTests
         Assert.Contains(AutomationJobRunner.Validate(job), p => p.Contains("HH:mm", StringComparison.Ordinal));
     }
 
+    [Theory]
+    [InlineData(true, true, 0, 2)]
+    [InlineData(true, false, 2, 1)]
+    [InlineData(true, false, 0, 0)]
+    [InlineData(false, true, 0, 2)]
+    public void RunResultMapsToProcessExitCode(bool jobFound, bool skipped, int failures, int expected) =>
+        Assert.Equal(expected, new AutomationRunResult
+        {
+            JobFound = jobFound,
+            Skipped = skipped && jobFound,
+            Failures = failures,
+        }.ExitCode);
+
     [Fact]
     public void ValidJobHasNoProblems()
     {

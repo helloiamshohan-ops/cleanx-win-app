@@ -4,6 +4,31 @@ using System.Text;
 using CleanXWIN.Domain.Abstractions;
 using CleanXWIN.Domain.Models;
 
+/// <summary>Outcome of a head-less automation run, mapped onto the process exit code.</summary>
+public sealed class AutomationRunResult
+{
+    /// <summary>False when the job id does not exist.</summary>
+    public bool JobFound { get; init; } = true;
+
+    /// <summary>True when the job is paused or deleted, so nothing ran.</summary>
+    public bool Skipped { get; init; }
+
+    /// <summary>Number of operations that failed.</summary>
+    public int Failures { get; init; }
+
+    public long RecoveredBytes { get; init; }
+
+    public int DetectedFiles { get; init; }
+
+    public string Report { get; init; } = string.Empty;
+
+    /// <summary>True only when the job ran and every operation succeeded.</summary>
+    public bool Success => JobFound && !Skipped && Failures == 0;
+
+    /// <summary>Process exit code: 0 success, 1 ran with failures, 2 nothing ran.</summary>
+    public int ExitCode => !JobFound || Skipped ? 2 : Failures > 0 ? 1 : 0;
+}
+
 /// <summary>
 /// Executes an automation job. Jobs can only scan, or clean the categories the user explicitly
 /// approved inside the job definition. Every cleanup is quarantined, never permanent, and is
@@ -37,18 +62,22 @@ public sealed class AutomationJobRunner
         _clock = clock ?? throw new ArgumentNullException(nameof(clock));
     }
 
-    /// <summary>Runs a job by id and returns a text outcome suitable for a log file.</summary>
-    public async Task<string> RunAsync(string jobId, CancellationToken cancellationToken = default)
+    /// <summary>Runs a job by id and returns a structured outcome.</summary>
+    public async Task<AutomationRunResult> RunAsync(string jobId, CancellationToken cancellationToken = default)
     {
         var job = await _jobs.GetAsync(jobId, cancellationToken).ConfigureAwait(false);
         if (job is null)
         {
-            return $"Job '{jobId}' was not found.";
+            return new AutomationRunResult { JobFound = false, Skipped = true, Report = $"Job '{jobId}' was not found." };
         }
 
-        if (job.State == JobState.Deleted)
+        if (job.State is JobState.Deleted or JobState.Paused)
         {
-            return $"Job '{job.Name}' is deleted.";
+            return new AutomationRunResult
+            {
+                Skipped = true,
+                Report = $"Job '{job.Name}' is {job.State} and was not run.",
+            };
         }
 
         var started = _clock.UtcNow;
@@ -61,6 +90,7 @@ public sealed class AutomationJobRunner
             CategoryIds = categoryIds,
             IncludeCautionCategories = true,
             DeepScan = false,
+            IsAutomated = true,
         };
 
         var scan = await _scanner.ScanAsync(request, null, cancellationToken).ConfigureAwait(false);
@@ -83,6 +113,9 @@ public sealed class AutomationJobRunner
         builder.AppendLine($"Job: {job.Name} ({job.Id})");
         builder.AppendLine($"Started: {started:u}");
         builder.AppendLine($"Detected: {scan.TotalFiles} file(s), {scan.TotalBytes} byte(s)");
+
+        var failures = 0;
+        long recoveredBytes = 0;
 
         if (job.Action == JobAction.ApprovedCleanup && categoryIds.Count > 0 && scan.TotalFiles > 0)
         {
@@ -108,6 +141,8 @@ public sealed class AutomationJobRunner
                 CategorySummary = BuildCleanupSummary(result),
             }, result.Results, cancellationToken).ConfigureAwait(false);
 
+            failures = result.Failed;
+            recoveredBytes = result.RecoveredBytes;
             builder.AppendLine($"Recovered: {result.RecoveredBytes} byte(s) in {result.Succeeded} operation(s)");
             builder.AppendLine($"Failed: {result.Failed}; skipped: {result.Skipped}");
             job.LastRunOutcome = $"Recovered {result.RecoveredBytes} bytes";
@@ -126,13 +161,20 @@ public sealed class AutomationJobRunner
             Area = "Automation",
             Action = "RunJob",
             Subject = job.Name,
-            Outcome = "Success",
+            Outcome = failures > 0 ? "PartialFailure" : "Success",
             Detail = builder.ToString(),
             CorrelationId = job.Id,
         }, cancellationToken).ConfigureAwait(false);
 
         builder.AppendLine($"Completed: {_clock.UtcNow:u}");
-        return builder.ToString();
+
+        return new AutomationRunResult
+        {
+            Failures = failures,
+            RecoveredBytes = recoveredBytes,
+            DetectedFiles = scan.TotalFiles,
+            Report = builder.ToString(),
+        };
     }
 
     /// <summary>Validates a job definition before it is saved.</summary>
