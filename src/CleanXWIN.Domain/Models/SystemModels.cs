@@ -135,7 +135,7 @@ public sealed class DiskNode
     public int FolderCount { get; set; }
     public bool IsDirectory { get; init; }
     public string? Extension { get; init; }
-    public bool IsAccessible { get; init; } = true;
+    public bool IsAccessible { get; set; } = true;
     public List<DiskNode> Children { get; } = new();
 }
 

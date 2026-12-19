@@ -191,7 +191,7 @@ public sealed class SystemToolService : ISystemToolService
         var script = $$"""
             $ErrorActionPreference = 'SilentlyContinue'
             $events = Get-WinEvent -FilterHashtable @{ LogName = @('System','Application'); Level = @(1,2,3) } -MaxEvents {{Math.Clamp(count, 1, 500)}} |
-                Select-Object TimeCreated, LogName, ProviderName, Id, LevelDisplayName, @{n='Message';e={ if ($_.Message) { $_.Message.Substring(0, [Math]::Min(300, $_.Message.Length)) } else { '' } }}
+                Select-Object TimeCreated, LogName, ProviderName, Id, LevelDisplayName, Message
             @($events) | ConvertTo-Json -Compress -Depth 3
             """;
 
@@ -203,7 +203,7 @@ public sealed class SystemToolService : ISystemToolService
             ProviderName = GetString(e, "ProviderName") ?? string.Empty,
             Id = int.TryParse(GetString(e, "Id"), out var id) ? id : 0,
             Level = GetString(e, "LevelDisplayName") ?? string.Empty,
-            Message = GetString(e, "Message") ?? string.Empty,
+            Message = Truncate(GetString(e, "Message"), 300) ?? string.Empty,
         }).ToList();
     }
 
@@ -300,6 +300,16 @@ public sealed class SystemToolService : ISystemToolService
         }
 
         return null;
+    }
+
+    private static string? Truncate(string? value, int maxLength)
+    {
+        if (string.IsNullOrEmpty(value))
+        {
+            return value;
+        }
+
+        return value.Length <= maxLength ? value : value[..maxLength];
     }
 
     private static DateTime? TryParseDate(string? value) =>
