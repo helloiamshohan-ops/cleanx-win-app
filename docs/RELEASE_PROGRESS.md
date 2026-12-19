@@ -3,13 +3,13 @@
 Persistent progress log so this mission can be resumed in another session. Update it as work moves;
 it is the source of truth for what is done versus merely planned.
 
-Last updated: 2026-12-19 (branch `release work on arena/bc60cde3-cleanx-win-app`, base `8e50d4b`).
+Last updated: 2026-12-19 — **released as v1.0.1** from `856317d` (base `8e50d4b`).
 
 ## Gates
 
 | Gate | Requirement | State |
 | --- | --- | --- |
-| A — Source | Main inspected, release branch complete, no unrelated changes | Complete — branch built on `8e50d4b` |
+| A — Source | Main inspected, release branch complete, no unrelated changes | Complete — merged as `856317d` |
 | B — Build | Release build succeeds, self-contained publish succeeds | Verified by CI `build-and-test` and `installer-smoke` |
 | C — Testing | Unit, security, integration, UI, XAML binding, start-up | Verified by CI |
 | D — Security | No unresolved critical/high finding; safety and privilege model reviewed | Reviewed — `docs/FINAL_SECURITY_REPORT.md` |
@@ -28,10 +28,10 @@ Last updated: 2026-12-19 (branch `release work on arena/bc60cde3-cleanx-win-app`
 - [x] Release assets: `RELEASE-NOTES.md`, `BUILD-INFO.txt`, checksums over every file
 - [x] Documentation: `CHANGELOG.md`, `CONTRIBUTING.md`, `SECURITY.md`, audit/security/release reports
 - [x] README, TESTING, INSTALLATION, WINDOWS_COMPATIBILITY, RELEASE_PROCESS updated
-- [ ] Release pull request merged after all checks pass
-- [ ] Tag `v1.0.1` on the tested merge commit
-- [ ] `Release` workflow publishes the five assets
-- [ ] Publication evidence appended to `docs/FINAL_RELEASE_REPORT.md` §24
+- [x] Release pull request #6 merged as `856317d` after all 8 checks passed
+- [x] Tag `v1.0.1` on the tested merge commit `856317d`
+- [x] `Release` workflow run 50533251592 published the five assets
+- [x] Publication evidence appended to `docs/FINAL_RELEASE_REPORT.md` §24
 
 ## Known constraints of this environment
 
