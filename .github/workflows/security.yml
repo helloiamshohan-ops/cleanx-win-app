@@ -112,6 +112,7 @@ jobs:
           Write-Host "Audited $($projects.Count) project(s): no vulnerable or deprecated packages reported."
 
       - name: Probe available SQLitePCLRaw versions
+        if: always()
         shell: pwsh
         continue-on-error: true
         run: |
